@@ -1,0 +1,2781 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Buat Okta — Bellagio Homme · Desember 2026</title>
+  <style>
+    /* =====================================================================
+       DESIGN TOKENS — GRID BIRU LEMBUT & BELLAGIO HOMME DARKER BLUE
+       ===================================================================== */
+    :root {
+      --bg: #f5f9ff;
+      --grid-line: #e3edf9;
+      --surface: #ffffff;
+      --border: #cfe0f8;
+      --border-soft: #e6effb;
+
+      --royal: #1447dc;
+      --royal-light: #1d56eb;
+      --navy: #0e2457;
+      --ice: #edf4ff;
+      --ice-border: #b8d1f7;
+      --dashed: #8bb1ea;
+      --locked-text: #4a648f;
+      --track: #dce8fb;
+      --midnight: #141926;
+      --emerald: #1f7a55;
+      --slate: #334155;
+      --muted: #64748b;
+
+      --radius-card: 22px;
+      --radius-md: 14px;
+      --radius-pill: 999px;
+
+      --shadow-card: 0 12px 32px rgba(20, 71, 220, 0.06);
+      --shadow-btn: 0 8px 20px rgba(20, 71, 220, 0.28);
+      --shadow-toast: 0 12px 28px rgba(20, 25, 38, 0.28);
+
+      --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      color: var(--midnight);
+      background-color: var(--bg);
+      background-image:
+        linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+      background-size: 26px 26px;
+      line-height: 1.65;
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body.modal-open {
+      overflow: hidden;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+    }
+
+    .container {
+      width: 100%;
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 18px 14px 64px;
+    }
+
+    button {
+      font-family: inherit;
+    }
+
+    button:focus-visible {
+      outline: 2px solid var(--royal);
+      outline-offset: 2px;
+    }
+
+    /* =====================================================================
+       HEADER RINGKAS
+       ===================================================================== */
+    .page-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+      padding: 4px 2px;
+    }
+
+    .header-left {
+      min-width: 0;
+    }
+
+    .header-badge {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--royal);
+      background: var(--ice);
+      border: 1px solid var(--ice-border);
+      padding: 3px 10px;
+      border-radius: var(--radius-pill);
+      margin-bottom: 6px;
+    }
+
+    .header-title {
+      font-size: 1.6rem;
+      font-weight: 800;
+      color: var(--navy);
+      letter-spacing: -0.025em;
+      line-height: 1.2;
+      margin-bottom: 4px;
+    }
+
+    .header-sub {
+      font-size: 0.9rem;
+      color: var(--slate);
+      line-height: 1.45;
+    }
+
+    .sound-btn {
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      min-height: 38px;
+      padding: 0 13px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--midnight);
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(20, 71, 220, 0.05);
+      transition: all 0.2s ease;
+    }
+
+    .sound-btn:hover {
+      border-color: var(--royal);
+      color: var(--royal);
+    }
+
+    .sound-btn.is-on {
+      background: var(--royal);
+      border-color: var(--royal);
+      color: #ffffff;
+    }
+
+    .sound-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #94a3b8;
+    }
+
+    .sound-btn.is-on .sound-dot {
+      background: #86efac;
+    }
+
+    /* =====================================================================
+       CARD BASE
+       ===================================================================== */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-card);
+      padding: 20px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .card-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--navy);
+      letter-spacing: -0.015em;
+    }
+
+    .card-meta {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: var(--royal);
+      background: var(--ice);
+      border: 1px solid var(--ice-border);
+      padding: 3px 10px;
+      border-radius: var(--radius-pill);
+    }
+
+    /* =====================================================================
+       HERO INTERAKTIF — BELLAGIO HOMME DARKER BLUE 50ML
+       ===================================================================== */
+    .hero-card {
+      margin-bottom: 16px;
+    }
+
+    .bottle-stage {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(180deg, var(--ice) 0%, #f8fbff 62%, #ffffff 100%);
+      border: 1px solid var(--border-soft);
+      border-radius: 16px;
+      padding: 22px 12px 14px;
+      margin-bottom: 16px;
+      overflow: hidden;
+      cursor: pointer;
+    }
+
+    .stage-pill {
+      position: absolute;
+      top: 10px;
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: var(--radius-pill);
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid var(--border);
+      pointer-events: none;
+    }
+
+    .stage-pill.left {
+      left: 10px;
+      color: var(--royal);
+      border-color: var(--ice-border);
+    }
+
+    .stage-pill.right {
+      right: 10px;
+      color: var(--muted);
+    }
+
+    .mist-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .mist-puff {
+      position: absolute;
+      left: 50%;
+      top: 40px;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: radial-gradient(
+        circle,
+        rgba(20, 71, 220, 0.3) 0%,
+        rgba(184, 209, 247, 0.72) 50%,
+        rgba(255, 255, 255, 0) 80%
+      );
+      opacity: 0;
+      animation: mistBurst 1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .mist-ripple {
+      position: absolute;
+      left: 50%;
+      top: 44px;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(20, 71, 220, 0.35);
+      transform: translate(-50%, -50%) scale(0.4);
+      opacity: 0;
+      animation: rippleOut 0.75s ease-out forwards;
+    }
+
+    @keyframes mistBurst {
+      0% {
+        opacity: 0;
+        transform: translate(calc(-50% + var(--mx, 0px)), 0) scale(0.35);
+      }
+      18% { opacity: 0.95; }
+      100% {
+        opacity: 0;
+        transform: translate(calc(-50% + var(--tx, 0px)), var(--ty, -64px)) scale(var(--sc, 2.6));
+      }
+    }
+
+    @keyframes rippleOut {
+      0% { opacity: 0.85; transform: translate(-50%, -50%) scale(0.4); }
+      100% { opacity: 0; transform: translate(-50%, -50%) scale(4.2); }
+    }
+
+    .bottle-svg {
+      width: 176px;
+      height: auto;
+      display: block;
+      transform-origin: center bottom;
+      transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .bottle-svg.is-spraying {
+      transform: translateY(3px) rotate(-1.5deg) scale(0.98);
+    }
+
+    .bottle-cap {
+      transform-origin: center bottom;
+      transition: transform 0.12s ease;
+    }
+
+    .bottle-svg.is-spraying .bottle-cap {
+      transform: translateY(3px);
+    }
+
+    /* Baris kontrol Semprot + Counter */
+    .spray-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .btn-spray {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      padding: 0 32px;
+      border: none;
+      border-radius: var(--radius-pill);
+      background: var(--royal);
+      color: #ffffff;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: var(--shadow-btn);
+      transition: background-color 0.18s ease, transform 0.12s ease;
+    }
+
+    .btn-spray:hover {
+      background: var(--royal-light);
+    }
+
+    .btn-spray:active {
+      transform: scale(0.96);
+    }
+
+    .counter-pill {
+      display: inline-flex;
+      align-items: center;
+      min-height: 40px;
+      padding: 0 15px;
+      border-radius: var(--radius-pill);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--midnight);
+      white-space: nowrap;
+    }
+
+    /* Kotak kutipan Soft Ice Blue */
+    .quote-box {
+      background: var(--ice);
+      border: 1px solid var(--ice-border);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      min-height: 54px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 4px;
+      margin-bottom: 14px;
+    }
+
+    .quote-badge {
+      display: none;
+      align-self: flex-start;
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      font-weight: 700;
+      color: var(--royal);
+      background: var(--surface);
+      border: 1px solid var(--ice-border);
+      padding: 1px 8px;
+      border-radius: var(--radius-pill);
+    }
+
+    .quote-box.has-badge .quote-badge {
+      display: inline-flex;
+    }
+
+    .quote-text {
+      font-size: 0.93rem;
+      font-weight: 500;
+      color: var(--midnight);
+      line-height: 1.55;
+      transition: opacity 0.18s ease, transform 0.18s ease;
+    }
+
+    .quote-text.is-switching {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+
+    /* Label progress, bar, dan 4 milestone pills */
+    .progress-label {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: var(--slate);
+      margin-bottom: 8px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 5px;
+      border-radius: var(--radius-pill);
+      background: var(--track);
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--royal);
+      border-radius: var(--radius-pill);
+      transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .ms-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .ms-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      min-height: 40px;
+      padding: 0 8px;
+      border-radius: var(--radius-pill);
+      border: 1.5px dashed var(--dashed);
+      background: var(--surface);
+      color: var(--locked-text);
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .ms-pill.is-unlocked {
+      border: 1.5px solid var(--royal);
+      color: var(--royal);
+      background: var(--surface);
+    }
+
+    .ms-pill.is-open {
+      background: var(--royal);
+      border: 1.5px solid var(--royal);
+      color: #ffffff;
+    }
+
+    .ms-pill.is-wiggle {
+      animation: wiggle 0.3s ease;
+    }
+
+    @keyframes wiggle {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-4px); }
+      75% { transform: translateX(4px); }
+    }
+
+    /* Panel catatan rahasia tepat di bawah milestone */
+    .secret-panel {
+      display: none;
+      background: var(--ice);
+      border: 1px solid var(--royal);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      margin-bottom: 14px;
+      animation: panelFade 0.22s ease;
+    }
+
+    .secret-panel.is-show {
+      display: block;
+    }
+
+    .secret-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .secret-title {
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: var(--navy);
+    }
+
+    .secret-tag {
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      font-weight: 700;
+      color: var(--royal);
+      background: var(--surface);
+      border: 1px solid var(--ice-border);
+      padding: 2px 8px;
+      border-radius: var(--radius-pill);
+    }
+
+    .secret-body {
+      font-size: 0.89rem;
+      color: var(--midnight);
+      line-height: 1.62;
+    }
+
+    /* Barisan tag chips */
+    .status-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-soft);
+    }
+
+    .status-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-family: var(--font-mono);
+      font-size: 0.69rem;
+      font-weight: 600;
+      color: var(--midnight);
+    }
+
+    .status-chip .check {
+      color: var(--royal);
+      font-weight: 700;
+    }
+
+    /* =====================================================================
+       NAVIGASI 5 TAB
+       ===================================================================== */
+    .tabs-bar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-pill);
+      padding: 4px;
+      margin-bottom: 16px;
+      box-shadow: 0 8px 20px rgba(20, 71, 220, 0.04);
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .tabs-bar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .tabs-list {
+      display: flex;
+      gap: 4px;
+      min-width: 100%;
+    }
+
+    .tab-btn {
+      flex: 1 0 auto;
+      min-height: 42px;
+      padding: 0 14px;
+      border: none;
+      border-radius: var(--radius-pill);
+      background: transparent;
+      color: var(--slate);
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.2s ease;
+    }
+
+    .tab-btn:hover {
+      color: var(--royal);
+    }
+
+    .tab-btn.is-active {
+      background: var(--royal);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(20, 71, 220, 0.3);
+    }
+
+    .tab-panel {
+      display: none;
+      animation: panelFade 0.22s ease;
+    }
+
+    .tab-panel.is-active {
+      display: block;
+    }
+
+    @keyframes panelFade {
+      from { opacity: 0; transform: translateY(5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* =====================================================================
+       TAB 1 — CATATAN
+       ===================================================================== */
+    .letter-date {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--royal);
+      margin-bottom: 4px;
+    }
+
+    .letter-title {
+      font-size: 1.32rem;
+      font-weight: 800;
+      color: var(--navy);
+      letter-spacing: -0.02em;
+      margin-bottom: 14px;
+    }
+
+    .letter-body p {
+      font-size: 0.94rem;
+      color: var(--slate);
+      line-height: 1.75;
+      margin-bottom: 12px;
+    }
+
+    .letter-sign {
+      margin-top: 14px;
+      font-weight: 700;
+      color: var(--navy);
+    }
+
+    .react-strip {
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border-soft);
+    }
+
+    .react-label {
+      font-family: var(--font-mono);
+      font-size: 0.69rem;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .react-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .react-btn {
+      min-height: 38px;
+      padding: 0 14px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--midnight);
+      font-size: 0.83rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .react-btn:hover {
+      border-color: var(--royal);
+      color: var(--royal);
+    }
+
+    .react-btn.is-active {
+      background: var(--ice);
+      border-color: var(--royal);
+      color: var(--royal);
+    }
+
+    /* =====================================================================
+       TAB 2 — RANGKAIAN (SKEMA BUKET INTERAKTIF)
+       ===================================================================== */
+    .bouquet-stage {
+      background: linear-gradient(180deg, var(--ice) 0%, #ffffff 100%);
+      border: 1px solid var(--border-soft);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .bouquet-svg {
+      width: 100%;
+      max-width: 310px;
+      height: auto;
+      display: block;
+    }
+
+    .hotspot-dot {
+      cursor: pointer;
+      transition: transform 0.18s ease;
+    }
+
+    .hotspot-dot:hover circle:first-child {
+      fill: var(--navy);
+    }
+
+    .hotspot-detail {
+      background: var(--ice);
+      border: 1px solid var(--ice-border);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      margin-bottom: 12px;
+    }
+
+    .hotspot-detail-title {
+      font-size: 0.9rem;
+      font-weight: 800;
+      color: var(--navy);
+      margin-bottom: 3px;
+    }
+
+    .hotspot-detail-desc {
+      font-size: 0.85rem;
+      color: var(--slate);
+      line-height: 1.5;
+    }
+
+    .hotspot-pills {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .hs-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      text-align: left;
+      padding: 9px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--midnight);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .hs-pill:hover {
+      border-color: var(--royal);
+    }
+
+    .hs-pill.is-active {
+      background: var(--royal);
+      border-color: var(--royal);
+      color: #ffffff;
+    }
+
+    .hs-num {
+      flex-shrink: 0;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--surface);
+      color: var(--royal);
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid var(--ice-border);
+    }
+
+    .hs-pill.is-active .hs-num {
+      border-color: #ffffff;
+    }
+
+    .swatch-label {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 8px;
+    }
+
+    .swatch-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+    }
+
+    @media (max-width: 480px) {
+      .swatch-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .swatch-box {
+      height: 34px;
+      border-radius: 10px;
+      border: 1px solid rgba(20, 25, 38, 0.12);
+      margin-bottom: 4px;
+    }
+
+    .swatch-name {
+      display: block;
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--midnight);
+      line-height: 1.2;
+    }
+
+    .swatch-hex {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 0.64rem;
+      color: var(--muted);
+    }
+
+    /* =====================================================================
+       TAB 3 — VOUCHER (5 VOUCHER)
+       ===================================================================== */
+    .voucher-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .voucher-card {
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--royal);
+      border-radius: 16px;
+      padding: 15px 16px;
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .voucher-card.is-claimed {
+      background: var(--bg);
+      border-color: var(--ice-border);
+    }
+
+    .v-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .v-code {
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      color: var(--muted);
+    }
+
+    .v-title {
+      font-size: 0.98rem;
+      font-weight: 800;
+      color: var(--navy);
+    }
+
+    .v-status {
+      display: none;
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      font-weight: 700;
+      color: var(--royal);
+      background: var(--ice);
+      border: 1px solid var(--ice-border);
+      padding: 2px 8px;
+      border-radius: var(--radius-pill);
+      white-space: nowrap;
+    }
+
+    .voucher-card.is-claimed .v-status {
+      display: inline-flex;
+    }
+
+    .v-desc {
+      font-size: 0.87rem;
+      color: var(--slate);
+      line-height: 1.56;
+    }
+
+    .gemes-box {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--bg);
+      border: 1px dashed var(--dashed);
+    }
+
+    .gemes-label {
+      width: 100%;
+      font-family: var(--font-mono);
+      font-size: 0.67rem;
+      color: var(--muted);
+    }
+
+    .mode-btn {
+      min-height: 36px;
+      padding: 0 14px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--midnight);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .mode-btn.is-active {
+      background: var(--royal);
+      border-color: var(--royal);
+      color: #ffffff;
+    }
+
+    .v-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .btn-claim {
+      min-height: 38px;
+      padding: 0 16px;
+      border-radius: var(--radius-pill);
+      border: none;
+      background: var(--midnight);
+      color: #ffffff;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-claim.is-claimed {
+      background: var(--ice);
+      color: var(--royal);
+      border: 1px solid var(--ice-border);
+    }
+
+    .btn-copy {
+      min-height: 38px;
+      padding: 0 14px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--midnight);
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-copy:hover {
+      border-color: var(--royal);
+      color: var(--royal);
+    }
+
+    /* =====================================================================
+       TAB 4 — ARSIP (13 ENTRI + FILTER BULAN)
+       ===================================================================== */
+    .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 16px;
+    }
+
+    .filter-btn {
+      min-height: 34px;
+      padding: 0 11px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--slate);
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .filter-btn.is-active {
+      background: var(--royal);
+      border-color: var(--royal);
+      color: #ffffff;
+    }
+
+    .timeline {
+      position: relative;
+      padding-left: 20px;
+      border-left: 2px solid var(--track);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .tl-item {
+      position: relative;
+    }
+
+    .tl-dot {
+      position: absolute;
+      left: -26px;
+      top: 16px;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--royal);
+      border: 2px solid var(--surface);
+      box-shadow: 0 0 0 2px var(--track);
+    }
+
+    .tl-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px;
+    }
+
+    .tl-top {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 5px;
+    }
+
+    .tl-date {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: var(--royal);
+      background: var(--surface);
+      border: 1px solid var(--ice-border);
+      padding: 2px 7px;
+      border-radius: 6px;
+    }
+
+    .tl-tag {
+      font-family: var(--font-mono);
+      font-size: 0.64rem;
+      font-weight: 600;
+      color: var(--navy);
+      background: var(--ice);
+      padding: 2px 8px;
+      border-radius: var(--radius-pill);
+    }
+
+    .tl-title {
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--midnight);
+      margin-bottom: 4px;
+    }
+
+    .tl-desc {
+      font-size: 0.86rem;
+      color: var(--slate);
+      line-height: 1.6;
+    }
+
+    .tl-foot {
+      margin-top: 10px;
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    .btn-collage {
+      min-height: 34px;
+      padding: 0 12px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--ice-border);
+      background: var(--surface);
+      color: var(--royal);
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-collage:hover {
+      background: var(--royal);
+      border-color: var(--royal);
+      color: #ffffff;
+    }
+
+    /* =====================================================================
+       TAB 5 — KENANGAN (STACKED POLAROID GRID)
+       ===================================================================== */
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+      padding-top: 4px;
+    }
+
+    @media (min-width: 440px) {
+      .gallery-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (min-width: 680px) {
+      .gallery-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .stacked-wrap {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .stacked-wrap::before,
+    .stacked-wrap::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      pointer-events: none;
+      transition: transform 0.22s ease;
+    }
+
+    .stacked-wrap::before {
+      background: #e8f1ff;
+      transform: rotate(-2.5deg) translate(-2px, 2px);
+      z-index: 1;
+    }
+
+    .stacked-wrap::after {
+      background: #ffffff;
+      transform: rotate(2deg) translate(2px, 3px);
+      z-index: 2;
+    }
+
+    .stacked-wrap:hover::before {
+      transform: rotate(-4deg) translate(-3px, 3px);
+    }
+
+    .stacked-wrap:hover::after {
+      transform: rotate(3.2deg) translate(3px, 4px);
+    }
+
+    .polaroid {
+      position: relative;
+      z-index: 3;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 8px 8px 12px;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      box-shadow: 0 8px 18px rgba(20, 71, 220, 0.08);
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .stacked-wrap:hover .polaroid {
+      transform: translateY(-2px);
+      border-color: var(--royal);
+    }
+
+    .polaroid-frame {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      border-radius: 10px;
+      overflow: hidden;
+      background: var(--ice);
+      margin-bottom: 8px;
+    }
+
+    .polaroid-frame svg,
+    .polaroid-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .photo-badge {
+      position: absolute;
+      top: 6px;
+      left: 6px;
+      background: rgba(20, 25, 38, 0.8);
+      color: #ffffff;
+      font-family: var(--font-mono);
+      font-size: 0.62rem;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: var(--radius-pill);
+    }
+
+    .polaroid-date {
+      font-family: var(--font-mono);
+      font-size: 0.64rem;
+      font-weight: 700;
+      color: var(--royal);
+      margin-bottom: 2px;
+    }
+
+    .polaroid-title {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--midnight);
+      line-height: 1.3;
+    }
+
+    /* =====================================================================
+       MODAL LIGHTBOX (MODE KOLASE & SLIDE)
+       ===================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(20, 25, 38, 0.72);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+
+    .modal-backdrop.is-open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 680px;
+      max-height: 92vh;
+      overflow-y: auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 18px;
+      box-shadow: 0 24px 60px rgba(20, 25, 38, 0.45);
+    }
+
+    .modal-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .modal-date {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--royal);
+      background: var(--ice);
+      border: 1px solid var(--ice-border);
+      padding: 2px 9px;
+      border-radius: 6px;
+    }
+
+    .modal-close {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--midnight);
+      font-size: 1.2rem;
+      line-height: 1;
+      cursor: pointer;
+    }
+
+    .modal-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--navy);
+      margin-bottom: 4px;
+    }
+
+    .modal-desc {
+      font-size: 0.88rem;
+      color: var(--slate);
+      line-height: 1.6;
+      margin-bottom: 12px;
+    }
+
+    .modal-switch {
+      display: inline-flex;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-pill);
+      padding: 3px;
+      gap: 3px;
+      margin-bottom: 12px;
+    }
+
+    .view-btn {
+      min-height: 32px;
+      padding: 0 14px;
+      border: none;
+      border-radius: var(--radius-pill);
+      background: transparent;
+      color: var(--slate);
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .view-btn.is-active {
+      background: var(--royal);
+      color: #ffffff;
+    }
+
+    .collage-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .collage-tile {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      background: var(--ice);
+      padding: 0;
+      cursor: pointer;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .collage-tile:hover {
+      border-color: var(--royal);
+    }
+
+    .collage-media {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      overflow: hidden;
+    }
+
+    .collage-media svg,
+    .collage-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .collage-cap {
+      padding: 7px 9px;
+      background: var(--surface);
+      font-size: 0.74rem;
+      color: var(--midnight);
+      line-height: 1.35;
+      border-top: 1px solid var(--border-soft);
+    }
+
+    .slide-box {
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .slide-viewport {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      border-radius: 14px;
+      overflow: hidden;
+      background: var(--midnight);
+      touch-action: pan-y;
+    }
+
+    .slide-viewport svg,
+    .slide-viewport img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .slide-btn {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      background: rgba(20, 25, 38, 0.65);
+      color: #ffffff;
+      font-size: 1.05rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .slide-btn.prev { left: 8px; }
+    .slide-btn.next { right: 8px; }
+
+    .slide-caption {
+      font-size: 0.86rem;
+      color: var(--midnight);
+      text-align: center;
+    }
+
+    .slide-dots {
+      display: flex;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .dot-btn {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      border: none;
+      background: var(--track);
+      padding: 0;
+      cursor: pointer;
+    }
+
+    .dot-btn.is-active {
+      width: 22px;
+      border-radius: 999px;
+      background: var(--royal);
+    }
+
+    /* =====================================================================
+       FOOTER & INLINE RESET 2-TAP
+       ===================================================================== */
+    .footer {
+      margin-top: 26px;
+      text-align: center;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .reset-btn {
+      background: none;
+      border: none;
+      font-family: var(--font-mono);
+      font-size: 0.69rem;
+      color: #94a3b8;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      cursor: pointer;
+    }
+
+    .reset-inline {
+      display: none;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-pill);
+      padding: 5px 12px;
+      font-size: 0.7rem;
+      color: var(--midnight);
+    }
+
+    .reset-inline.is-show {
+      display: inline-flex;
+    }
+
+    .reset-yes {
+      background: var(--royal);
+      color: #ffffff;
+      border: none;
+      border-radius: var(--radius-pill);
+      padding: 3px 10px;
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .reset-no {
+      background: var(--bg);
+      color: var(--slate);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-pill);
+      padding: 3px 10px;
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      cursor: pointer;
+    }
+
+    /* =====================================================================
+       TOAST NOTIFICATION
+       ===================================================================== */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 20px;
+      transform: translate(-50%, 16px);
+      background: var(--midnight);
+      color: #ffffff;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      padding: 9px 16px;
+      border-radius: var(--radius-pill);
+      box-shadow: var(--shadow-toast);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 95;
+      white-space: nowrap;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .toast.is-show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- HEADER -->
+    <header class="page-header">
+      <div class="header-left">
+        <span class="header-badge">Bellagio Homme · Desember 2026</span>
+        <h1 class="header-title">Buat Okta</h1>
+        <p class="header-sub">Sesuai kesepakatan — hadir rapi, tanpa drama, tetap bareng.</p>
+      </div>
+      <button type="button" id="soundBtn" class="sound-btn" aria-pressed="false">
+        <span class="sound-dot" aria-hidden="true"></span>
+        <span id="soundLabel">Suara: Off</span>
+      </button>
+    </header>
+
+    <!-- HERO INTERAKTIF: BOTOL BELLAGIO HOMME DARKER BLUE 50ML -->
+    <section class="card hero-card" aria-label="Botol interaktif Bellagio Homme Darker Blue 50ml">
+      <div id="bottleStage" class="bottle-stage" title="Ketuk botol untuk menyemprot">
+        <span id="aromaBadge" class="stage-pill left">tersegel</span>
+        <span class="stage-pill right">EDP · 50ml</span>
+        <div id="mistLayer" class="mist-layer" aria-hidden="true"></div>
+
+        <svg id="bottleSvg" class="bottle-svg" viewBox="0 0 220 198" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Bellagio Homme Eau De Parfum Darker Blue 50ml">
+          <defs>
+            <linearGradient id="glassGrad" x1="66" y1="74" x2="154" y2="180" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#1d56eb" />
+              <stop offset="48%" stop-color="#1447dc" />
+              <stop offset="100%" stop-color="#0e2457" />
+            </linearGradient>
+            <linearGradient id="capGrad" x1="92" y1="40" x2="128" y2="70" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#334155" />
+              <stop offset="50%" stop-color="#141926" />
+              <stop offset="100%" stop-color="#020617" />
+            </linearGradient>
+          </defs>
+          <ellipse cx="110" cy="184" rx="48" ry="6.5" fill="#0e2457" fill-opacity="0.14" />
+          <g class="bottle-cap">
+            <rect x="106" y="34" width="8" height="6" rx="1.5" fill="#475569" />
+            <rect x="92" y="40" width="36" height="29" rx="3.5" fill="url(#capGrad)" />
+            <line x1="98" y1="40" x2="98" y2="69" stroke="#334155" stroke-width="1" />
+            <line x1="104" y1="40" x2="104" y2="69" stroke="#1e293b" stroke-width="1" />
+            <line x1="116" y1="40" x2="116" y2="69" stroke="#1e293b" stroke-width="1" />
+            <line x1="122" y1="40" x2="122" y2="69" stroke="#334155" stroke-width="1" />
+            <line x1="92" y1="54.5" x2="128" y2="54.5" stroke="#020617" stroke-opacity="0.5" stroke-width="0.9" />
+          </g>
+          <rect x="96" y="69" width="28" height="5.5" rx="1" fill="#cbd5e1" />
+          <rect x="66" y="74.5" width="88" height="104" rx="11" fill="url(#glassGrad)" stroke="#0e2457" stroke-width="1.2" />
+          <path d="M68 164H152V168C152 173 148 177.5 142 177.5H78C72 177.5 68 173 68 168V164Z" fill="#020617" fill-opacity="0.28" />
+          <rect x="73" y="81" width="9" height="91" rx="4.5" fill="#ffffff" fill-opacity="0.2" />
+          <rect x="141" y="83" width="4" height="87" rx="2" fill="#b8d1f7" fill-opacity="0.28" />
+          <rect x="79" y="96" width="62" height="58" rx="4" fill="#ffffff" fill-opacity="0.98" stroke="#cfe0f8" stroke-width="0.9" />
+          <text x="110" y="111" text-anchor="middle" fill="#141926" font-family="system-ui, sans-serif" font-size="8.4" font-weight="800" letter-spacing="1.1">BELLAGIO</text>
+          <text x="110" y="119" text-anchor="middle" fill="#475569" font-family="system-ui, sans-serif" font-size="4.8" font-weight="600" letter-spacing="1.4">HOMME</text>
+          <line x1="90" y1="124" x2="130" y2="124" stroke="#cbd5e1" stroke-width="0.8" />
+          <text x="110" y="133" text-anchor="middle" fill="#1447dc" font-family="ui-monospace, monospace" font-size="3.9" font-weight="700" letter-spacing="0.4">EAU DE PARFUM</text>
+          <text x="110" y="142" text-anchor="middle" fill="#0e2457" font-family="ui-monospace, monospace" font-size="4.2" font-weight="700">DARKER BLUE</text>
+        </svg>
+      </div>
+
+      <div class="spray-row">
+        <button type="button" id="sprayBtn" class="btn-spray">Semprot</button>
+        <div id="sprayCounter" class="counter-pill">Disemprot: 0×</div>
+      </div>
+
+      <div id="quoteBox" class="quote-box" aria-live="polite">
+        <span id="quoteBadge" class="quote-badge"></span>
+        <p id="quoteText" class="quote-text">pencet semprot dulu—sesuai kesepakatan, wanginya udah duluan nyampe.</p>
+      </div>
+
+      <p id="progressLabel" class="progress-label">0× kebuka · kurang 3× lagi buat catatan 3×.</p>
+      <div class="progress-track" aria-hidden="true">
+        <div id="progressFill" class="progress-fill"></div>
+      </div>
+
+      <div class="ms-grid" role="group" aria-label="Catatan rahasia milestone">
+        <button type="button" class="ms-pill" data-ms="3">3×</button>
+        <button type="button" class="ms-pill" data-ms="5">5×</button>
+        <button type="button" class="ms-pill" data-ms="10">10×</button>
+        <button type="button" class="ms-pill" data-ms="15">15×</button>
+      </div>
+
+      <div id="secretPanel" class="secret-panel" aria-live="polite">
+        <div class="secret-head">
+          <h3 id="secretTitle" class="secret-title"></h3>
+          <span id="secretTag" class="secret-tag"></span>
+        </div>
+        <p id="secretBody" class="secret-body"></p>
+      </div>
+
+      <div class="status-chips">
+        <span class="status-chip">Parfum 50ml <span class="check">✓</span></span>
+        <span class="status-chip">Bunga Biru <span class="check">✓</span></span>
+        <span class="status-chip">No Drama <span class="check">✓</span></span>
+        <span class="status-chip">Terus Tumbuh <span class="check">✓</span></span>
+      </div>
+    </section>
+
+    <!-- NAVIGASI 5 TAB -->
+    <nav class="tabs-bar" aria-label="Navigasi">
+      <div class="tabs-list" role="tablist">
+        <button type="button" class="tab-btn is-active" role="tab" aria-selected="true" data-tab="catatan">Catatan</button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="rangkaian">Rangkaian</button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="voucher">Voucher</button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="arsip">Arsip</button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="kenangan">Kenangan</button>
+      </div>
+    </nav>
+
+    <main>
+      <!-- TAB 1: CATATAN -->
+      <section id="panel-catatan" class="tab-panel is-active" role="tabpanel">
+        <article class="card">
+          <div class="letter-date">Desember 2026 · Deal Terpenuhi</div>
+          <h2 class="letter-title">Sesuai kesepakatan.</h2>
+          <div class="letter-body">
+            <p>Parfumnya sudah mendarat, sengaja aku rapihin bareng bunga biru biar manisnya lengkap—nggak cuma botol doang di tangan kamu.</p>
+            <p>Makasih sudah mau membuka pintu lagi dan kasih kesempatan buat kita ngobrol dengan lebih tenang. Ke depannya aku nggak mau buru-buru atau menekan, tapi aku juga nggak bakal membiarkan kamu mikir sendiri atau merasa jalan sendirian. Kapan pun kamu butuh ruang buat napas lega, aku tetap ada di sini membersamai.</p>
+            <p>Kita sama-sama belajar dan tumbuh pelan-pelan—tanpa ego berlebihan, tanpa tebak-tebakan. Pakai parfumnya kapan pun kamu mau, semoga wanginya bikin harimu terasa sedikit lebih ringan.</p>
+          </div>
+          <div class="letter-sign">— Riswan</div>
+
+          <div class="react-strip">
+            <div class="react-label">reaksi ringan (tersimpan di hp ini):</div>
+            <div class="react-row" role="group" aria-label="Pilihan reaksi">
+              <button type="button" class="react-btn" data-react="Suka">Suka</button>
+              <button type="button" class="react-btn" data-react="Senyum">Senyum</button>
+              <button type="button" class="react-btn" data-react="Diterima">Diterima</button>
+              <button type="button" class="react-btn" data-react="Simpan">Simpan</button>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <!-- TAB 2: RANGKAIAN -->
+      <section id="panel-rangkaian" class="tab-panel" role="tabpanel">
+        <article class="card">
+          <div class="card-head">
+            <h2 class="card-title">Skema Buket &amp; Parfum</h2>
+            <span class="card-meta">6 titik detail</span>
+          </div>
+
+          <div class="bouquet-stage">
+            <svg class="bouquet-svg" viewBox="0 0 260 250" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Skema rangkaian buket biru dengan Bellagio Homme Darker Blue">
+              <!-- Greenery -->
+              <path d="M58 112C40 98 34 76 48 68C62 60 78 82 80 104Z" fill="#1f7a55" fill-opacity="0.85" />
+              <path d="M202 112C220 98 226 76 212 68C198 60 182 82 180 104Z" fill="#1f7a55" fill-opacity="0.85" />
+              <path d="M74 72C64 50 72 32 84 38C96 44 96 66 90 82Z" fill="#1f7a55" fill-opacity="0.9" />
+              <path d="M186 72C196 50 188 32 176 38C164 44 164 66 170 82Z" fill="#1f7a55" fill-opacity="0.9" />
+              <!-- Lily & Mawar Biru -->
+              <circle cx="86" cy="100" r="21" fill="#1447dc" />
+              <circle cx="86" cy="100" r="12" fill="#60a5fa" />
+              <circle cx="174" cy="100" r="21" fill="#1447dc" />
+              <circle cx="174" cy="100" r="12" fill="#60a5fa" />
+              <circle cx="130" cy="116" r="22" fill="#0e2457" />
+              <circle cx="130" cy="116" r="13" fill="#1d56eb" />
+              <!-- Midnight Black Rose -->
+              <circle cx="64" cy="122" r="15" fill="#141926" />
+              <circle cx="64" cy="122" r="8" fill="#334155" />
+              <circle cx="196" cy="122" r="15" fill="#141926" />
+              <circle cx="196" cy="122" r="8" fill="#334155" />
+              <!-- Daisy Biru & Putih -->
+              <circle cx="102" cy="74" r="10" fill="#f8fafc" stroke="#cfe0f8" stroke-width="1.5" />
+              <circle cx="102" cy="74" r="4" fill="#1447dc" />
+              <circle cx="158" cy="74" r="10" fill="#edf4ff" stroke="#b8d1f7" stroke-width="1.5" />
+              <circle cx="158" cy="74" r="4" fill="#141926" />
+              <circle cx="82" cy="132" r="8.5" fill="#f8fafc" stroke="#cfe0f8" stroke-width="1.2" />
+              <circle cx="82" cy="132" r="3" fill="#eab308" />
+              <!-- Botol Tengah -->
+              <rect x="111" y="46" width="38" height="58" rx="6" fill="#0e2457" stroke="#ffffff" stroke-width="1.5" />
+              <rect x="121" y="31" width="18" height="15" rx="2" fill="#141926" />
+              <rect x="117" y="59" width="26" height="28" rx="2.5" fill="#ffffff" />
+              <text x="130" y="71" text-anchor="middle" fill="#141926" font-family="system-ui, sans-serif" font-size="4.6" font-weight="800">BELLAGIO</text>
+              <text x="130" y="79" text-anchor="middle" fill="#1447dc" font-family="ui-monospace, monospace" font-size="3.3" font-weight="700">DARKER BLUE</text>
+              <!-- Kartu QR -->
+              <line x1="176" y1="74" x2="176" y2="112" stroke="#64748b" stroke-width="1.6" />
+              <rect x="160" y="36" width="42" height="38" rx="4" transform="rotate(8 160 36)" fill="#ffffff" stroke="#1447dc" stroke-width="1.2" />
+              <rect x="179" y="50" width="12" height="12" rx="1" transform="rotate(8 179 50)" fill="#141926" />
+              <line x1="164" y1="48" x2="176" y2="50" stroke="#94a3b8" stroke-width="1.4" />
+              <!-- Pembungkus Silinder & Pita Satin -->
+              <path d="M62 132H198L186 226C186 232 161 236 130 236C99 236 74 232 74 226L62 132Z" fill="#edf4ff" stroke="#b8d1f7" stroke-width="1.4" />
+              <rect x="70" y="168" width="120" height="14" rx="4" fill="#1447dc" />
+              <circle cx="130" cy="175" r="7" fill="#141926" />
+              <path d="M124 176L108 164C102 160 100 176 112 180Z" fill="#1d56eb" stroke="#141926" stroke-width="0.8" />
+              <path d="M136 176L152 164C158 160 160 176 148 180Z" fill="#1d56eb" stroke="#141926" stroke-width="0.8" />
+              <path d="M125 182L116 214L126 208Z" fill="#0e2457" />
+              <path d="M135 182L144 214L134 208Z" fill="#0e2457" />
+
+              <!-- 6 Hotspot Dots -->
+              <g class="hotspot-dot" data-hs="1"><circle cx="130" cy="60" r="9.5" fill="#1447dc" stroke="#ffffff" stroke-width="1.8" /><text x="130" y="63.5" text-anchor="middle" fill="#ffffff" font-family="ui-monospace, monospace" font-size="9" font-weight="700">1</text></g>
+              <g class="hotspot-dot" data-hs="2"><circle cx="86" cy="100" r="9.5" fill="#1447dc" stroke="#ffffff" stroke-width="1.8" /><text x="86" y="103.5" text-anchor="middle" fill="#ffffff" font-family="ui-monospace, monospace" font-size="9" font-weight="700">2</text></g>
+              <g class="hotspot-dot" data-hs="3"><circle cx="64" cy="122" r="9.5" fill="#1447dc" stroke="#ffffff" stroke-width="1.8" /><text x="64" y="125.5" text-anchor="middle" fill="#ffffff" font-family="ui-monospace, monospace" font-size="9" font-weight="700">3</text></g>
+              <g class="hotspot-dot" data-hs="4"><circle cx="102" cy="74" r="9.5" fill="#1447dc" stroke="#ffffff" stroke-width="1.8" /><text x="102" y="77.5" text-anchor="middle" fill="#ffffff" font-family="ui-monospace, monospace" font-size="9" font-weight="700">4</text></g>
+              <g class="hotspot-dot" data-hs="5"><circle cx="130" cy="175" r="9.5" fill="#1447dc" stroke="#ffffff" stroke-width="1.8" /><text x="130" y="178.5" text-anchor="middle" fill="#ffffff" font-family="ui-monospace, monospace" font-size="9" font-weight="700">5</text></g>
+              <g class="hotspot-dot" data-hs="6"><circle cx="182" cy="48" r="9.5" fill="#1447dc" stroke="#ffffff" stroke-width="1.8" /><text x="182" y="51.5" text-anchor="middle" fill="#ffffff" font-family="ui-monospace, monospace" font-size="9" font-weight="700">6</text></g>
+            </svg>
+          </div>
+
+          <div class="hotspot-detail" aria-live="polite">
+            <div id="hsTitle" class="hotspot-detail-title">1. Bellagio Homme Darker Blue 50ml</div>
+            <p id="hsDesc" class="hotspot-detail-desc">Pusat rangkaian, disangga floral foam kokoh agar botol kaca tetap aman.</p>
+          </div>
+
+          <div id="hsPills" class="hotspot-pills" role="group" aria-label="Pilih bagian buket"></div>
+
+          <div class="swatch-label">Palet Warna</div>
+          <div class="swatch-grid">
+            <div><div class="swatch-box" style="background:#1447dc;"></div><span class="swatch-name">Royal Blue</span><span class="swatch-hex">#1447DC</span></div>
+            <div><div class="swatch-box" style="background:#0e2457;"></div><span class="swatch-name">Navy Blue</span><span class="swatch-hex">#0E2457</span></div>
+            <div><div class="swatch-box" style="background:#141926;"></div><span class="swatch-name">Midnight Black</span><span class="swatch-hex">#141926</span></div>
+            <div><div class="swatch-box" style="background:#f8fafc;"></div><span class="swatch-name">Soft White</span><span class="swatch-hex">#F8FAFC</span></div>
+            <div><div class="swatch-box" style="background:#1f7a55;"></div><span class="swatch-name">Emerald Green</span><span class="swatch-hex">#1F7A55</span></div>
+          </div>
+        </article>
+      </section>
+
+      <!-- TAB 3: VOUCHER -->
+      <section id="panel-voucher" class="tab-panel" role="tabpanel">
+        <article class="card">
+          <div class="card-head">
+            <h2 class="card-title">Voucher</h2>
+            <span id="voucherMeta" class="card-meta">0 / 5 terklaim</span>
+          </div>
+          <div id="voucherList" class="voucher-list"></div>
+        </article>
+      </section>
+
+      <!-- TAB 4: ARSIP -->
+      <section id="panel-arsip" class="tab-panel" role="tabpanel">
+        <article class="card">
+          <div class="card-head">
+            <h2 class="card-title">Arsip Perjalanan</h2>
+            <span id="archiveMeta" class="card-meta">13 entri</span>
+          </div>
+          <div id="archiveFilters" class="filter-row" role="group" aria-label="Filter bulan arsip"></div>
+          <div id="archiveTimeline" class="timeline"></div>
+        </article>
+      </section>
+
+      <!-- TAB 5: KENANGAN -->
+      <section id="panel-kenangan" class="tab-panel" role="tabpanel">
+        <article class="card">
+          <div class="card-head">
+            <h2 class="card-title">Kenangan &amp; Kolase</h2>
+            <span id="galleryMeta" class="card-meta">13 kenangan</span>
+          </div>
+          <div id="galleryGrid" class="gallery-grid"></div>
+        </article>
+      </section>
+    </main>
+
+    <!-- FOOTER & INLINE RESET 2-TAP -->
+    <footer class="footer">
+      <span>Dibuat oleh Riswan Setiawan untuk Okta Ressni · Desember 2026</span>
+      <button type="button" id="resetBtn" class="reset-btn">Reset progres</button>
+      <div id="resetInline" class="reset-inline" role="group" aria-label="Konfirmasi reset">
+        <span>Yakin hapus progres lokal?</span>
+        <button type="button" id="resetYes" class="reset-yes">Ya, reset</button>
+        <button type="button" id="resetNo" class="reset-no">Batal</button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- MODAL LIGHTBOX: KOLASE & SLIDE -->
+  <div id="memoryModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card">
+      <div class="modal-top">
+        <span id="modalDate" class="modal-date"></span>
+        <button type="button" id="modalClose" class="modal-close" aria-label="Tutup">&times;</button>
+      </div>
+      <h3 id="modalTitle" class="modal-title"></h3>
+      <p id="modalDesc" class="modal-desc"></p>
+
+      <div class="modal-switch" role="tablist" aria-label="Mode tampilan">
+        <button type="button" id="btnViewCollage" class="view-btn is-active" role="tab" aria-selected="true">Kolase</button>
+        <button type="button" id="btnViewSlide" class="view-btn" role="tab" aria-selected="false">Slide</button>
+      </div>
+
+      <div id="collageView" class="collage-grid"></div>
+
+      <div id="slideView" class="slide-box">
+        <div id="slideViewport" class="slide-viewport">
+          <div id="slideMedia" style="width:100%;height:100%;"></div>
+          <button type="button" id="slidePrev" class="slide-btn prev" aria-label="Sebelumnya">&#8592;</button>
+          <button type="button" id="slideNext" class="slide-btn next" aria-label="Berikutnya">&#8594;</button>
+        </div>
+        <p id="slideCaption" class="slide-caption"></p>
+        <div id="slideDots" class="slide-dots"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* =====================================================================
+         LOCALSTORAGE — KEY VERSI BARU (okta_gift_v5_membersamai)
+         ===================================================================== */
+      const STORAGE_KEY = 'okta_gift_v5_membersamai';
+
+      function defaultState() {
+        return {
+          sprayCount: 0,
+          unlockedMilestones: [],
+          activeReactions: [],
+          claimedVouchers: {},
+          gemesMode: 'Cekek',
+          soundOn: false
+        };
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return defaultState();
+          const p = JSON.parse(raw);
+          return Object.assign(defaultState(), p, {
+            unlockedMilestones: Array.isArray(p.unlockedMilestones) ? p.unlockedMilestones : [],
+            activeReactions: Array.isArray(p.activeReactions) ? p.activeReactions : [],
+            claimedVouchers: p.claimedVouchers && typeof p.claimedVouchers === 'object' ? p.claimedVouchers : {}
+          });
+        } catch (e) {
+          return defaultState();
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {}
+      }
+
+      let state = loadState();
+      let openMilestone = null;
+      let toastTimer = null;
+
+      const toastEl = document.getElementById('toast');
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('is-show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove('is-show'), 2200);
+      }
+
+      /* =====================================================================
+         WEB AUDIO API — WHITE-NOISE SPRITZ & SOFT CHORD
+         ===================================================================== */
+      let audioCtx = null;
+      const soundBtn = document.getElementById('soundBtn');
+      const soundLabel = document.getElementById('soundLabel');
+
+      function ensureAudio() {
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) audioCtx = new AC();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(() => {});
+        }
+        return audioCtx;
+      }
+
+      function playSpritz() {
+        if (!state.soundOn) return;
+        const ac = ensureAudio();
+        if (!ac) return;
+        const now = ac.currentTime;
+        const len = Math.floor(ac.sampleRate * 0.19);
+        const buf = ac.createBuffer(1, len, ac.sampleRate);
+        const d = buf.getChannelData(0);
+        for (let i = 0; i < len; i++) {
+          d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 1.5);
+        }
+        const src = ac.createBufferSource();
+        src.buffer = buf;
+        const bp = ac.createBiquadFilter();
+        bp.type = 'bandpass';
+        bp.frequency.setValueAtTime(3000, now);
+        const gain = ac.createGain();
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.exponentialRampToValueAtTime(0.075, now + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.19);
+        src.connect(bp);
+        bp.connect(gain);
+        gain.connect(ac.destination);
+        src.start(now);
+      }
+
+      function playChord() {
+        if (!state.soundOn) return;
+        const ac = ensureAudio();
+        if (!ac) return;
+        const now = ac.currentTime;
+        [261.63, 329.63, 392.00, 493.88].forEach((freq, i) => {
+          const osc = ac.createOscillator();
+          const gain = ac.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now + i * 0.045);
+          gain.gain.setValueAtTime(0.0001, now + i * 0.045);
+          gain.gain.exponentialRampToValueAtTime(0.028, now + i * 0.045 + 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.045 + 0.55);
+          osc.connect(gain);
+          gain.connect(ac.destination);
+          osc.start(now + i * 0.045);
+          osc.stop(now + i * 0.045 + 0.58);
+        });
+      }
+
+      function renderSound() {
+        soundBtn.classList.toggle('is-on', state.soundOn);
+        soundBtn.setAttribute('aria-pressed', String(state.soundOn));
+        soundLabel.textContent = state.soundOn ? 'Suara: On' : 'Suara: Off';
+      }
+
+      soundBtn.addEventListener('click', () => {
+        state.soundOn = !state.soundOn;
+        saveState();
+        renderSound();
+        if (state.soundOn) {
+          ensureAudio();
+          playChord();
+        }
+      });
+      renderSound();
+
+      /* =====================================================================
+         TEKS SEMPROTAN — EXACT (22 UTAMA, 6 BONUS, 4 MILESTONE)
+         ===================================================================== */
+      const SPRAY_LINES = [
+        'sesuai kesepakatan: parfum mendarat, ditemani bunga biru biar lengkap.',
+        'memberi ruang buat napas lega bukan berarti ninggalin. aku tetap di sini membersamai.',
+        'kalau kepala lagi ramai, nggak usah dipikir sendirian. ceritain pelan-pelan, aku dengerin.',
+        'tenang itu bukan menjauh atau cuek. justru bikin kita enak jalan dan tumbuh bareng.',
+        'ritmemu tetap dihargai, tapi langkah kita tetap searah. aku hadir, nggak cuma nunggu dari jauh.',
+        'ada jeda bukan berarti putus arah. aku tetap nemenin sampai semuanya terasa ringan lagi.',
+        'nggak ada ego yang perlu dimenangkan di sini. fokusku simpel: kita sama-sama makin dewasa.',
+        'kalau ada yang mengganjal, kita rapihin bareng. nggak ada cerita dibiarkan dingin sendirian.',
+        'aku nggak menuntut kamu selalu cepat jawab. yang penting kamu tahu, aku tetap ada di sampingmu.',
+        'komitmen bukan soal janji muluk. cukup konsisten hadir, jujur, dan mau terus belajar bareng.',
+        'kasih jeda biar pikiranmu adem—sambil aku tetap jaga komunikasi kita tetap hangat.',
+        'beda kepala itu wajar, kadang pasti selisih paham. tinggal duduk bareng, beresin, lanjut tumbuh.',
+        'tenang yang konsisten nggak butuh banyak suara. cukup tindakan kecil yang jelas dan bisa dipegang.',
+        'ketika kamu butuh ruang, aku tetap membersamai di jarak yang bikin kamu nyaman.',
+        'hari ini mungkin belum sempurna, tapi kita bisa bikin hari esok sedikit lebih rapi bareng-bareng.',
+        'aku nggak cuma senang pas lagi manisnya aja. pas lagi capek pun, aku tetap milih nemenin.',
+        'tumbuh bareng artinya nggak saling menekan, tapi juga nggak saling membiarkan jalan sendirian.',
+        'wangi parfumnya boleh memudar pelan, tapi niatku buat terus nemenin nggak ikut berkurang.',
+        'hal yang terasa berat di kepala nggak perlu disimpan rapat-rapat. bagi sini sebagian.',
+        'selama kita sama-sama mau terbuka dan jaga arah, jarak sejauh apa pun tetap bisa dijalanin.',
+        'aku senang lihat kamu mandiri dan kuat—dan aku tetap mau jadi tempat pulang yang nggak ribet.',
+        'deal terpenuhi, bab baru dimulai. pelan-pelan, rapi, dan tetap bareng.'
+      ];
+
+      const BONUS_LINES = [
+        'masih nyemprot? berarti sepakat ya: apa pun keadaannya, kita jalanin bareng.',
+        'botol 50ml ada habisnya, tapi kemauan buat terus memperbaiki diri nggak ada batasnya.',
+        'kalau nanti pikiranmu penuh lagi, nggak usah diurai sendirian—chat aja, aku temenin.',
+        'jarak Sarolangun–Bekasi atau nanti beda negara nggak bikin putus arah selama tetap searah.',
+        'makasih sudah bertahan dan mau terus tumbuh bareng sejauh ini. lanjut pelan-pelan dengan kepala dingin.',
+        'bonus terakhir: nggak ada drama, nggak ada tebak-tebakan. cuma aku yang serius tetap membersamai.'
+      ];
+
+      const MILESTONES = {
+        3: {
+          title: 'Soal Jeda & Kehadiran',
+          body: 'Kalau aku bilang santai dan nggak buru-buru, itu bukan berarti membiarkan kamu berpikir sendirian. Aku memberi ruang supaya kamu tetap bisa napas lega, sambil aku tetap duduk nemenin di sisi yang bikin kamu nyaman.'
+        },
+        5: {
+          title: 'Konsisten di Atas Ego',
+          body: 'Dari semua yang sudah kita lewati, aku belajar satu hal penting: yang paling dibutuhkan hubungan ini bukan analisis panjang atau siapa yang menang, tapi sikap tenang yang konsisten dan kemauan untuk terus tumbuh bareng.'
+        },
+        10: {
+          title: 'Nggak Perlu Ditanggung Sendirian',
+          body: 'Aku tahu kamu mandiri dan terbiasa menyelesaikan banyak hal sendiri. Tapi bersama aku, kamu nggak harus merasa sendirian di kepala—kalau butuh ruang tenang, aku tetap membersamai sampai suasana terasa ringan lagi.'
+        },
+        15: {
+          title: 'Komitmen untuk Terus Tumbuh',
+          body: 'Ini bukan cuma soal memenuhi syarat buka blokir. Ini bentuk sikapku: aku serius mau kita terus tumbuh lebih matang, saling menjaga arah tanpa saling mengekang, dan nggak pernah membiarkan satu sama lain merasa ditinggal.'
+        }
+      };
+
+      const bottleStage = document.getElementById('bottleStage');
+      const bottleSvg = document.getElementById('bottleSvg');
+      const mistLayer = document.getElementById('mistLayer');
+      const sprayBtn = document.getElementById('sprayBtn');
+      const sprayCounter = document.getElementById('sprayCounter');
+      const aromaBadge = document.getElementById('aromaBadge');
+      const quoteBox = document.getElementById('quoteBox');
+      const quoteBadge = document.getElementById('quoteBadge');
+      const quoteText = document.getElementById('quoteText');
+      const progressLabel = document.getElementById('progressLabel');
+      const progressFill = document.getElementById('progressFill');
+      const msPills = document.querySelectorAll('.ms-pill');
+      const secretPanel = document.getElementById('secretPanel');
+      const secretTitle = document.getElementById('secretTitle');
+      const secretTag = document.getElementById('secretTag');
+      const secretBody = document.getElementById('secretBody');
+
+      function getProgressText(c) {
+        if (c < 3) return `0× kebuka · kurang ${3 - c}× lagi buat catatan 3×.`;
+        if (c < 5) return `3× kebuka · kurang ${5 - c}× lagi buat catatan 5×.`;
+        if (c < 10) return `5× kebuka · kurang ${10 - c}× lagi buat catatan 10×.`;
+        if (c < 15) return `10× kebuka · kurang ${15 - c}× lagi buat catatan 15×.`;
+        return 'semua 4 catatan kebuka · masih ada kalimat bonus tiap semprot.';
+      }
+
+      function getAroma(c) {
+        if (c === 0) return 'tersegel';
+        if (c <= 4) return 'ringan';
+        if (c <= 9) return 'pas';
+        if (c <= 14) return 'kerasa';
+        return 'full wangi';
+      }
+
+      function spawnMist() {
+        bottleSvg.classList.remove('is-spraying');
+        void bottleSvg.offsetWidth;
+        bottleSvg.classList.add('is-spraying');
+        setTimeout(() => bottleSvg.classList.remove('is-spraying'), 180);
+
+        const ripple = document.createElement('span');
+        ripple.className = 'mist-ripple';
+        mistLayer.appendChild(ripple);
+        setTimeout(() => ripple.remove(), 800);
+
+        for (let i = 0; i < 14; i++) {
+          const p = document.createElement('span');
+          p.className = 'mist-puff';
+          p.style.setProperty('--mx', `${(Math.random() - 0.5) * 10}px`);
+          p.style.setProperty('--tx', `${(Math.random() - 0.5) * 175}px`);
+          p.style.setProperty('--ty', `${-(Math.random() * 68 + 22)}px`);
+          p.style.setProperty('--sc', (Math.random() * 1.8 + 1.6).toFixed(2));
+          mistLayer.appendChild(p);
+          setTimeout(() => p.remove(), 1050);
+        }
+      }
+
+      function setQuote(text, badge) {
+        quoteText.classList.add('is-switching');
+        setTimeout(() => {
+          quoteText.textContent = text;
+          quoteBadge.textContent = badge || '';
+          quoteBox.classList.toggle('has-badge', Boolean(badge));
+          quoteText.classList.remove('is-switching');
+        }, 120);
+      }
+
+      function renderHero() {
+        const c = state.sprayCount;
+        sprayCounter.textContent = `Disemprot: ${c}×`;
+        aromaBadge.textContent = getAroma(c);
+        progressLabel.textContent = getProgressText(c);
+        progressFill.style.width = `${Math.min(100, (c / 15) * 100)}%`;
+
+        msPills.forEach((pill) => {
+          const ms = Number(pill.getAttribute('data-ms'));
+          const unlocked = state.unlockedMilestones.includes(ms) || c >= ms;
+          pill.classList.toggle('is-unlocked', unlocked);
+          pill.classList.toggle('is-open', unlocked && openMilestone === ms);
+          pill.textContent = unlocked ? `${ms}× ✓` : `${ms}×`;
+        });
+
+        if (openMilestone && MILESTONES[openMilestone]) {
+          secretTitle.textContent = MILESTONES[openMilestone].title;
+          secretTag.textContent = `catatan ${openMilestone}×`;
+          secretBody.textContent = MILESTONES[openMilestone].body;
+          secretPanel.classList.add('is-show');
+        } else {
+          secretPanel.classList.remove('is-show');
+        }
+      }
+
+      function handleSpray() {
+        state.sprayCount += 1;
+        const c = state.sprayCount;
+        spawnMist();
+        playSpritz();
+
+        if ([3, 5, 10, 15].includes(c) && !state.unlockedMilestones.includes(c)) {
+          state.unlockedMilestones.push(c);
+          openMilestone = c;
+          playChord();
+          showToast(`catatan ${c}× kebuka.`);
+        }
+
+        if (c <= SPRAY_LINES.length && c <= 15) {
+          setQuote(SPRAY_LINES[c - 1], '');
+        } else if (c > 15) {
+          const bIdx = (c - 16) % BONUS_LINES.length;
+          setQuote(BONUS_LINES[bIdx], `bonus · ${c}×`);
+        }
+
+        saveState();
+        renderHero();
+      }
+
+      sprayBtn.addEventListener('click', handleSpray);
+      bottleStage.addEventListener('click', handleSpray);
+
+      msPills.forEach((pill) => {
+        pill.addEventListener('click', () => {
+          const ms = Number(pill.getAttribute('data-ms'));
+          const unlocked = state.unlockedMilestones.includes(ms) || state.sprayCount >= ms;
+          if (!unlocked) {
+            pill.classList.remove('is-wiggle');
+            void pill.offsetWidth;
+            pill.classList.add('is-wiggle');
+            showToast(`semprot ${ms - state.sprayCount}× lagi buat buka catatan ${ms}×.`);
+            return;
+          }
+          openMilestone = openMilestone === ms ? null : ms;
+          renderHero();
+        });
+      });
+
+      if (state.sprayCount > 0) {
+        if (state.sprayCount <= 15) {
+          quoteText.textContent = SPRAY_LINES[(state.sprayCount - 1) % SPRAY_LINES.length];
+        } else {
+          const bIdx = (state.sprayCount - 16) % BONUS_LINES.length;
+          quoteText.textContent = BONUS_LINES[bIdx];
+          quoteBadge.textContent = `bonus · ${state.sprayCount}×`;
+          quoteBox.classList.add('has-badge');
+        }
+      }
+      renderHero();
+
+      /* =====================================================================
+         NAVIGASI 5 TAB
+         ===================================================================== */
+      const tabBtns = document.querySelectorAll('.tab-btn');
+      const tabPanels = document.querySelectorAll('.tab-panel');
+      function switchTab(target) {
+        tabBtns.forEach((b) => {
+          const active = b.getAttribute('data-tab') === target;
+          b.classList.toggle('is-active', active);
+          b.setAttribute('aria-selected', String(active));
+        });
+        tabPanels.forEach((p) => {
+          p.classList.toggle('is-active', p.id === `panel-${target}`);
+        });
+      }
+      tabBtns.forEach((b) => b.addEventListener('click', () => switchTab(b.getAttribute('data-tab'))));
+
+      /* Reaksi Tab 1 */
+      const reactBtns = document.querySelectorAll('.react-btn');
+      function renderReactions() {
+        reactBtns.forEach((b) => {
+          const r = b.getAttribute('data-react');
+          b.classList.toggle('is-active', state.activeReactions.includes(r));
+        });
+      }
+      reactBtns.forEach((b) => {
+        b.addEventListener('click', () => {
+          const r = b.getAttribute('data-react');
+          if (state.activeReactions.includes(r)) {
+            state.activeReactions = state.activeReactions.filter((x) => x !== r);
+          } else {
+            state.activeReactions.push(r);
+            showToast(`${r} — tersimpan.`);
+          }
+          saveState();
+          renderReactions();
+        });
+      });
+      renderReactions();
+
+      /* =====================================================================
+         TAB 2: RANGKAIAN HOTSPOTS
+         ===================================================================== */
+      const HOTSPOTS = [
+        { id: 1, title: 'Bellagio Homme Darker Blue 50ml', desc: 'Pusat rangkaian, disangga floral foam kokoh agar botol kaca tetap aman.' },
+        { id: 2, title: 'Lily Biru & Mawar Biru', desc: 'Warna favorit Okta, jadi nada utama biar tenang dan enak dipandang.' },
+        { id: 3, title: 'Mawar Hitam (Midnight Rose)', desc: 'Aksen kontras biar nggak terlalu manis berlebihan, tetap rapi dan berkarakter.' },
+        { id: 4, title: 'Daisy Biru & Putih', desc: 'Pengisi tekstur ringan biar rangkaian terlihat penuh dan hidup.' },
+        { id: 5, title: 'Pita Satin Royal Blue & Silinder', desc: 'Menyatukan warna botol ke badan buket.' },
+        { id: 6, title: 'Kartu QR Code Matte', desc: 'Dipasang di sudut kanan atas agar pesan lengkapnya tetap privat di layar HP kamu.' }
+      ];
+      const hsTitle = document.getElementById('hsTitle');
+      const hsDesc = document.getElementById('hsDesc');
+      const hsPills = document.getElementById('hsPills');
+      let activeHs = 1;
+
+      function renderHotspots() {
+        const cur = HOTSPOTS.find((h) => h.id === activeHs) || HOTSPOTS[0];
+        hsTitle.textContent = `${cur.id}. ${cur.title}`;
+        hsDesc.textContent = cur.desc;
+        hsPills.innerHTML = HOTSPOTS.map((h) => `
+          <button type="button" class="hs-pill${h.id === activeHs ? ' is-active' : ''}" data-hs="${h.id}">
+            <span class="hs-num">${h.id}</span>
+            <span>${h.title}</span>
+          </button>
+        `).join('');
+        hsPills.querySelectorAll('.hs-pill').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            activeHs = Number(btn.getAttribute('data-hs'));
+            renderHotspots();
+          });
+        });
+      }
+      document.querySelectorAll('.hotspot-dot').forEach((dot) => {
+        dot.addEventListener('click', () => {
+          activeHs = Number(dot.getAttribute('data-hs'));
+          renderHotspots();
+        });
+      });
+      renderHotspots();
+
+      /* =====================================================================
+         TAB 3: 5 VOUCHER EXACT
+         ===================================================================== */
+      const VOUCHERS = [
+        { id: 'V-01', title: 'Hutang Peluk', desc: 'Bebas dicairkan kapan aja pas kita ketemu lagi. Nggak ada batas durasi, nggak ada tanggal kedaluwarsa.' },
+        { id: 'V-02', title: 'Cekek / Gigit / Cubit Gemes', desc: 'Hak resmi kalau lagi gemes banget. Pilih mode favoritmu, tinggal tagih pas ketemu.', hasMode: true },
+        { id: 'V-03', title: 'Sesi Dengerin Tanpa Interupsi', desc: 'Kalau kepala lagi penuh dan cuma pengen cerita tanpa dianalisis, aku hadir penuh buat dengerin sambil nemenin.' },
+        { id: 'V-04', title: 'Traktir Makan / Jajan Bebas Pilih', desc: 'Satu kali makan atau jajan apa pun yang kamu mau pas jalan bareng nanti. Nggak usah mikir dua kali.' },
+        { id: 'V-05', title: 'Jeda yang Tetap Ditemani', desc: 'Kapan pun kamu butuh waktu napas lega, bilang aja. Aku nggak maksa cepat, dan aku juga nggak bakal ninggalin kamu sendirian.' }
+      ];
+      const voucherList = document.getElementById('voucherList');
+      const voucherMeta = document.getElementById('voucherMeta');
+
+      function copyText(text) {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          showToast('Teks voucher tersalin');
+        } catch (e) {
+          showToast('Gagal menyalin teks');
+        }
+      }
+
+      function renderVouchers() {
+        const count = Object.keys(state.claimedVouchers).length;
+        voucherMeta.textContent = `${count} / 5 terklaim`;
+        voucherList.innerHTML = VOUCHERS.map((v) => {
+          const claimed = Boolean(state.claimedVouchers[v.id]);
+          const modeHtml = v.hasMode ? `
+            <div class="gemes-box" role="group" aria-label="Pilih mode gemes">
+              <span class="gemes-label">pilih mode:</span>
+              ${['Cekek', 'Gigit', 'Cubit'].map((m) => `
+                <button type="button" class="mode-btn${state.gemesMode === m ? ' is-active' : ''}" data-mode="${m}">${m}</button>
+              `).join('')}
+            </div>
+          ` : '';
+          return `
+            <div class="voucher-card${claimed ? ' is-claimed' : ''}">
+              <div class="v-head">
+                <div>
+                  <div class="v-code">${v.id}</div>
+                  <h3 class="v-title">${v.title}</h3>
+                </div>
+                <span class="v-status">Terklaim ✓</span>
+              </div>
+              <p class="v-desc">${v.desc}</p>
+              ${modeHtml}
+              <div class="v-actions">
+                <button type="button" class="btn-claim${claimed ? ' is-claimed' : ''}" data-claim="${v.id}">${claimed ? 'Terklaim ✓' : 'Klaim'}</button>
+                <button type="button" class="btn-copy" data-copy="${v.id}">Salin teks</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        voucherList.querySelectorAll('.mode-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.gemesMode = btn.getAttribute('data-mode');
+            saveState();
+            renderVouchers();
+          });
+        });
+
+        voucherList.querySelectorAll('.btn-claim').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const id = btn.getAttribute('data-claim');
+            if (state.claimedVouchers[id]) {
+              delete state.claimedVouchers[id];
+              showToast('Klaim dibatalkan');
+            } else {
+              state.claimedVouchers[id] = true;
+              playChord();
+              showToast('Voucher terklaim');
+            }
+            saveState();
+            renderVouchers();
+          });
+        });
+
+        voucherList.querySelectorAll('.btn-copy').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const id = btn.getAttribute('data-copy');
+            const v = VOUCHERS.find((x) => x.id === id);
+            const msg = v.hasMode
+              ? `riswan, aku mau klaim voucher Cekek/Gigit/Cubit Gemes mode: ${state.gemesMode} ya.`
+              : `riswan, aku mau klaim voucher ${v.title} ya.`;
+            copyText(msg);
+          });
+        });
+      }
+      renderVouchers();
+
+      /* =====================================================================
+         ARCHIVE_DATA — 13 ENTRI KRONOLOGIS (SINKRON ARSIP & KENANGAN)
+         ---------------------------------------------------------------------
+         PANDUAN MEMASUKKAN FOTO ASLI:
+         1. Buat folder `foto/` sejajar dengan `index.html` di GitHub Pages.
+         2. Isi properti `src` pada objek foto di bawah, contoh:
+            { src: "foto/22-apr-1.jpg", caption: "...", svgKey: "phone" }
+         3. Jika `src` kosong ("") atau gagal dimuat, otomatis fallback ke
+            ilustrasi SVG kustom sesuai `svgKey`.
+         ===================================================================== */
+      const ARCHIVE_DATA = [
+        {
+          id: 'apr22', date: '22 April 2026', month: 'April', title: 'Terhubung Kembali', tag: 'Awal',
+          desc: 'Terhubung lagi lewat Instagram, lalu lanjut telponan di WhatsApp sampai subuh.',
+          photos: [
+            { src: '', caption: 'Terhubung kembali lewat Instagram.', svgKey: 'phone' },
+            { src: '', caption: 'Telponan di WhatsApp sampai subuh.', svgKey: 'clock' },
+            { src: '', caption: 'Obrolan santai sampai langit terang.', svgKey: 'dawn' }
+          ]
+        },
+        {
+          id: 'apr25', date: '25 April 2026', month: 'April', title: 'Pertemuan Singkat di KRL', tag: 'Ketemu',
+          desc: 'Pertemuan singkat pertama di KRL. Ada cerita lucu teman yang kesenggol ego.',
+          photos: [
+            { src: '', caption: 'Pertemuan singkat di KRL.', svgKey: 'train' },
+            { src: '', caption: 'Rute singkat yang berkesan.', svgKey: 'ticket' },
+            { src: '', caption: 'Cerita lucu teman yang kesenggol ego.', svgKey: 'laugh' }
+          ]
+        },
+        {
+          id: 'apr26', date: '26 April 2026', month: 'April', title: 'Pertemuan Kedua', tag: 'Main Bareng',
+          desc: 'Datang cuma sebagai adek online yang lama nggak bertegur sapa, akhirnya bisa main bareng untuk pertama kalinya.',
+          photos: [
+            { src: '', caption: 'Duduk ngobrol langsung tanpa kaku.', svgKey: 'coffee' },
+            { src: '', caption: 'Jalan bareng pertama kalinya.', svgKey: 'walk' },
+            { src: '', caption: 'Obrolan ringan yang bikin nyaman.', svgKey: 'smile' }
+          ]
+        },
+        {
+          id: 'apr29', date: '29 April 2026', month: 'April', title: 'Deklarasi Alun-Alun Karawang', tag: 'Kenangan 1',
+          desc: 'Kenangan pertama yang jadi titik resmi: deklarasi di Alun-Alun Karawang.',
+          photos: [
+            { src: '', caption: 'Lampu taman sore ke malam.', svgKey: 'lamp' },
+            { src: '', caption: 'Duduk santai di alun-alun.', svgKey: 'bench' },
+            { src: '', caption: 'Sudut Alun-Alun Karawang.', svgKey: 'monument' },
+            { src: '', caption: 'Dua bintang yang searah.', svgKey: 'stars' }
+          ]
+        },
+        {
+          id: 'mei01', date: '01 Mei 2026', month: 'Mei', title: 'Isi Dopamine di Al-Azhar Karawang', tag: 'Sore Hujan',
+          desc: 'Sama-sama mengisi dopamine, lari dan jalan sore di Al-Azhar Karawang ditemani hujan.',
+          photos: [
+            { src: '', caption: 'Lari dan jalan sore.', svgKey: 'track' },
+            { src: '', caption: 'Ditemani hujan sore.', svgKey: 'umbrella' },
+            { src: '', caption: 'Pantulan jalan basah.', svgKey: 'road' },
+            { src: '', caption: 'Isi dopamine bareng.', svgKey: 'bottle' }
+          ]
+        },
+        {
+          id: 'mei02', date: '02 Mei 2026', month: 'Mei', title: 'First Date ke Blok M', tag: 'First Date',
+          desc: 'Banyak kegiatan seharian: mewarnai bareng, terjebak hujan, pindah-pindah mall cuma buat sholat, ditutup nonton "Ayah Ini Arahnya Kemana".',
+          photos: [
+            { src: '', caption: 'Sesi mewarnai bareng.', svgKey: 'palette' },
+            { src: '', caption: 'Terjebak hujan di sudut mall.', svgKey: 'rainwin' },
+            { src: '', caption: 'Pindah-pindah mall buat sholat.', svgKey: 'arch' },
+            { src: '', caption: 'Nonton "Ayah Ini Arahnya Kemana".', svgKey: 'cinema' }
+          ]
+        },
+        {
+          id: 'mei03', date: '03 Mei 2026', month: 'Mei', title: 'Kalimat Penting dari Okta', tag: 'Catatan',
+          desc: '"lets trying and see.. ternyata untuk jadi seorang perempuan seutuhnya itu cuma butuh laki² yang mau mengerti perempuannya dengan atau tanpa kalimat penjelas."',
+          photos: [
+            { src: '', caption: 'Kalimat yang selalu diingat.', svgKey: 'quote' },
+            { src: '', caption: 'Catatan biru sederhana.', svgKey: 'flower' },
+            { src: '', caption: 'Arah yang tenang.', svgKey: 'horizon' }
+          ]
+        },
+        {
+          id: 'mei09', date: '09–10 Mei 2026', month: 'Mei', title: 'Pertemuan Terakhir Sebelum Pulang', tag: 'LDR Dimulai',
+          desc: 'Pertemuan terakhir sebelum Okta pulang ke Sarolangun sembari menunggu CoE turun.',
+          photos: [
+            { src: '', caption: 'Suasana hangat sebelum berjarak.', svgKey: 'room' },
+            { src: '', caption: 'Koper siap pulang ke Sarolangun.', svgKey: 'bag' },
+            { src: '', caption: 'Jalan pulang sembari tunggu CoE.', svgKey: 'goodbye' },
+            { src: '', caption: 'Langit senja di akhir pertemuan.', svgKey: 'twilight' }
+          ]
+        },
+        {
+          id: 'jul13', date: '13 Juli 2026', month: 'Juli', title: 'Keberangkatan ke Jepang', tag: 'Beda Negara',
+          desc: 'Keberangkatan Okta ke Jepang. Di saat koneksi makin terhubung, ada rasa sedih karena harus dipisahkan jarak dan negara.',
+          photos: [
+            { src: '', caption: 'Take off menuju Jepang.', svgKey: 'takeoff' },
+            { src: '', caption: 'Paspor & boarding pass.', svgKey: 'passport' },
+            { src: '', caption: 'Langit biru Jepang.', svgKey: 'japansky' },
+            { src: '', caption: 'Garis jarak dua negara.', svgKey: 'mapline' }
+          ]
+        },
+        {
+          id: 'okt11', date: '11 Oktober 2026', month: 'Oktober', title: 'Ulang Tahun ke-28 Okta Ressni', tag: 'Arsip',
+          desc: 'Arsip catatan ulang tahun: teruslah melangkah sebagai perempuan tangguh, namun ketahuilah mandiri bukan berarti harus menanggung segalanya sendirian. Aku selalu siap mendukung dan menjagamu dari dekat.',
+          photos: [
+            { src: '', caption: '28 tahun Okta Ressni.', svgKey: 'cake28' },
+            { src: '', caption: 'Buket biru minimalis.', svgKey: 'bouquet' },
+            { src: '', caption: 'Lilin kecil dan doa baik.', svgKey: 'candle' }
+          ]
+        },
+        {
+          id: 'nov25', date: '25 November 2026', month: 'November', title: 'Touchdown Soekarno-Hatta 00.20', tag: 'Reuni',
+          desc: 'Touchdown pesawat jam 00.20 di Bandara Internasional Soekarno-Hatta. Setelah LDR sekitar 4 bulan, akhirnya bertemu lagi dan menghabiskan waktu bersama.',
+          photos: [
+            { src: '', caption: 'Jam 00.20 WIB di Soetta.', svgKey: 'clock0020' },
+            { src: '', caption: 'Lampu landasan malam.', svgKey: 'runway' },
+            { src: '', caption: 'Reuni setelah ±4 bulan LDR.', svgKey: 'reunion' },
+            { src: '', caption: 'Perjalanan malam kota.', svgKey: 'nightdrive' }
+          ]
+        },
+        {
+          id: 'nov27', date: '27 November 2026', month: 'November', title: 'Kembali ke Sarolangun · ID 6804', tag: 'Berpisah',
+          desc: 'Kebersamaan singkat kembali dipisahkan karena Okta pulang ke Sarolangun. Check-in bagasi jam 07.00, boarding 08.35, pesawat Batik Air ID 6804 take off.',
+          photos: [
+            { src: '', caption: 'Batik Air ID 6804.', svgKey: 'boarding' },
+            { src: '', caption: 'Check-in bagasi 07.00.', svgKey: 'bag' },
+            { src: '', caption: 'Gate window 08.35.', svgKey: 'gate' },
+            { src: '', caption: 'Sayap pesawat di atas awan.', svgKey: 'wing' }
+          ]
+        },
+        {
+          id: 'des26', date: 'Desember 2026', month: 'Desember', title: 'Deal Terpenuhi · Parfum & Buket', tag: 'Bab Baru',
+          desc: 'Bellagio Homme Darker Blue 50ml di tengah buket biru dikirim ke Sarolangun. Mulai melangkah lagi dengan lebih tenang, konsisten, dan tetap membersamai.',
+          photos: [
+            { src: '', caption: 'Bellagio Homme Darker Blue 50ml.', svgKey: 'bellagio' },
+            { src: '', caption: 'Rangkaian buket biru.', svgKey: 'bouquet' },
+            { src: '', caption: 'Kartu QR menuju halaman ini.', svgKey: 'qr' },
+            { src: '', caption: 'Bab baru yang lebih tenang.', svgKey: 'dawn' }
+          ]
+        }
+      ];
+
+      function esc(s) {
+        return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      }
+
+      function svgArt(key, label) {
+        const map = {
+          phone: `<rect width="240" height="180" fill="#0e2457"/><rect x="86" y="24" width="68" height="128" rx="12" fill="#141926" stroke="#b8d1f7" stroke-width="1.5"/><circle cx="120" cy="82" r="18" stroke="#ffffff" stroke-width="2.5"/><text x="120" y="138" text-anchor="middle" fill="#b8d1f7" font-family="ui-monospace, monospace" font-size="7.5">IG · WA</text>`,
+          clock: `<rect width="240" height="180" fill="#141926"/><circle cx="120" cy="90" r="46" stroke="#1447dc" stroke-width="3" fill="#0e2457"/><line x1="120" y1="90" x2="120" y2="60" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/><line x1="120" y1="90" x2="144" y2="98" stroke="#b8d1f7" stroke-width="2.5" stroke-linecap="round"/>`,
+          dawn: `<defs><linearGradient id="gd" x1="0" y1="0" x2="0" y2="180"><stop offset="0%" stop-color="#0e2457"/><stop offset="70%" stop-color="#1447dc"/><stop offset="100%" stop-color="#edf4ff"/></linearGradient></defs><rect width="240" height="180" fill="url(#gd)"/><circle cx="120" cy="126" r="26" fill="#ffffff" fill-opacity="0.9"/><rect y="130" width="240" height="50" fill="#141926"/>`,
+          train: `<rect width="240" height="180" fill="#edf4ff"/><rect x="26" y="60" width="188" height="62" rx="10" fill="#0e2457"/><rect x="38" y="74" width="34" height="22" rx="4" fill="#edf4ff"/><rect x="82" y="74" width="34" height="22" rx="4" fill="#edf4ff"/><rect x="126" y="74" width="34" height="22" rx="4" fill="#edf4ff"/><rect x="170" y="74" width="32" height="22" rx="4" fill="#edf4ff"/><line x1="0" y1="134" x2="240" y2="134" stroke="#141926" stroke-width="2.5"/>`,
+          ticket: `<rect width="240" height="180" fill="#edf4ff"/><rect x="34" y="42" width="172" height="96" rx="12" fill="#ffffff" stroke="#1447dc" stroke-width="1.6"/><rect x="34" y="42" width="172" height="28" rx="12" fill="#1447dc"/><text x="48" y="60" fill="#ffffff" font-family="ui-monospace, monospace" font-size="9" font-weight="700">KRL · 25 APR 2026</text><text x="48" y="102" fill="#0e2457" font-family="system-ui, sans-serif" font-size="13" font-weight="800">PERTEMUAN SINGKAT</text>`,
+          laugh: `<rect width="240" height="180" fill="#dce8fb"/><rect x="38" y="38" width="164" height="92" rx="16" fill="#ffffff"/><text x="120" y="84" text-anchor="middle" fill="#0e2457" font-family="system-ui, sans-serif" font-size="18" font-weight="800">"EGO"</text><text x="120" y="104" text-anchor="middle" fill="#1447dc" font-family="ui-monospace, monospace" font-size="8.5">cerita lucu di krl</text>`,
+          coffee: `<rect width="240" height="180" fill="#edf4ff"/><rect x="68" y="64" width="38" height="54" rx="6" fill="#ffffff" stroke="#0e2457" stroke-width="2"/><rect x="62" y="56" width="50" height="9" rx="3" fill="#1447dc"/><rect x="134" y="64" width="38" height="54" rx="6" fill="#ffffff" stroke="#0e2457" stroke-width="2"/><rect x="128" y="56" width="50" height="9" rx="3" fill="#141926"/>`,
+          walk: `<rect width="240" height="180" fill="#edf4ff"/><path d="M20 142C76 92 164 92 220 142" stroke="#1447dc" stroke-width="2.5" stroke-dasharray="7 7"/><circle cx="78" cy="76" r="10" fill="#141926"/><rect x="70" y="88" width="16" height="28" rx="6" fill="#1447dc"/><circle cx="162" cy="76" r="10" fill="#141926"/><rect x="154" y="88" width="16" height="28" rx="6" fill="#1f7a55"/>`,
+          smile: `<rect width="240" height="180" fill="#edf4ff"/><circle cx="120" cy="90" r="46" fill="#ffffff" stroke="#1447dc" stroke-width="2.5"/><circle cx="104" cy="78" r="4.5" fill="#0e2457"/><circle cx="136" cy="78" r="4.5" fill="#0e2457"/><path d="M100 100C108 112 132 112 140 100" stroke="#1447dc" stroke-width="3" fill="none" stroke-linecap="round"/>`,
+          lamp: `<rect width="240" height="180" fill="#141926"/><circle cx="120" cy="64" r="32" fill="#b8d1f7" fill-opacity="0.22"/><circle cx="120" cy="64" r="11" fill="#edf4ff"/><rect x="117" y="75" width="6" height="75" fill="#334155"/><rect y="142" width="240" height="38" fill="#0e2457"/>`,
+          bench: `<rect width="240" height="180" fill="#0e2457"/><rect x="52" y="96" width="136" height="14" rx="4" fill="#b8d1f7"/><rect x="58" y="114" width="124" height="10" rx="3" fill="#edf4ff"/><rect x="64" y="124" width="8" height="28" fill="#141926"/><rect x="168" y="124" width="8" height="28" fill="#141926"/>`,
+          monument: `<rect width="240" height="180" fill="#0e2457"/><rect x="110" y="58" width="20" height="80" fill="#1447dc"/><polygon points="120,30 100,58 140,58" fill="#b8d1f7"/><rect y="138" width="240" height="42" fill="#141926"/>`,
+          stars: `<rect width="240" height="180" fill="#0e2457"/><circle cx="96" cy="76" r="8" fill="#edf4ff"/><circle cx="144" cy="96" r="6" fill="#b8d1f7"/><path d="M96 76L144 96" stroke="#b8d1f7" stroke-dasharray="4 4"/>`,
+          track: `<rect width="240" height="180" fill="#edf4ff"/><path d="M36 132L88 86L116 104L148 70L196 132" stroke="#1447dc" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`,
+          umbrella: `<rect width="240" height="180" fill="#dce8fb"/><path d="M58 96C58 58 182 58 182 96H58Z" fill="#0e2457"/><line x1="120" y1="96" x2="120" y2="140" stroke="#0e2457" stroke-width="4" stroke-linecap="round"/>`,
+          road: `<rect width="240" height="180" fill="#0e2457"/><polygon points="120,40 20,180 220,180" fill="#1447dc" fill-opacity="0.4"/><line x1="120" y1="54" x2="120" y2="170" stroke="#edf4ff" stroke-width="2" stroke-dasharray="8 8"/>`,
+          bottle: `<rect width="240" height="180" fill="#edf4ff"/><rect x="102" y="56" width="36" height="82" rx="10" fill="#1447dc"/><rect x="108" y="42" width="24" height="14" rx="4" fill="#0e2457"/>`,
+          palette: `<rect width="240" height="180" fill="#edf4ff"/><circle cx="120" cy="90" r="42" fill="#ffffff" stroke="#0e2457" stroke-width="2"/><circle cx="106" cy="76" r="7" fill="#1447dc"/><circle cx="132" cy="76" r="7" fill="#1f7a55"/><circle cx="134" cy="102" r="7" fill="#eab308"/><circle cx="104" cy="104" r="7" fill="#e11d48"/>`,
+          rainwin: `<rect width="240" height="180" fill="#0e2457"/><rect x="44" y="28" width="152" height="124" rx="10" fill="#1447dc" fill-opacity="0.45" stroke="#b8d1f7" stroke-width="2"/><line x1="84" y1="48" x2="72" y2="86" stroke="#edf4ff" stroke-width="2"/><line x1="146" y1="68" x2="134" y2="108" stroke="#edf4ff" stroke-width="2"/>`,
+          arch: `<rect width="240" height="180" fill="#edf4ff"/><path d="M68 152V92C68 58 172 58 172 92V152" fill="#ffffff" stroke="#1447dc" stroke-width="3"/>`,
+          cinema: `<rect width="240" height="180" fill="#0e2457"/><rect x="28" y="40" width="184" height="100" rx="10" fill="#ffffff"/><text x="120" y="84" text-anchor="middle" fill="#1447dc" font-family="ui-monospace, monospace" font-size="8.5" font-weight="700">CINEMA · BLOK M</text><text x="120" y="106" text-anchor="middle" fill="#141926" font-family="system-ui, sans-serif" font-size="10.5" font-weight="800">"Ayah Ini Arahnya Kemana"</text>`,
+          quote: `<rect width="240" height="180" fill="#edf4ff"/><rect x="30" y="34" width="180" height="112" rx="12" fill="#ffffff" stroke="#b8d1f7" stroke-width="1.6"/><line x1="48" y1="54" x2="48" y2="126" stroke="#1447dc" stroke-width="4" stroke-linecap="round"/><text x="64" y="86" fill="#0e2457" font-family="system-ui, sans-serif" font-size="13" font-weight="800">"lets trying</text><text x="64" y="106" fill="#0e2457" font-family="system-ui, sans-serif" font-size="13" font-weight="800">and see.."</text>`,
+          flower: `<rect width="240" height="180" fill="#edf4ff"/><circle cx="120" cy="82" r="22" fill="#1447dc"/><circle cx="120" cy="82" r="9" fill="#ffffff"/><line x1="120" y1="104" x2="120" y2="148" stroke="#1f7a55" stroke-width="4"/>`,
+          horizon: `<rect width="240" height="180" fill="#dce8fb"/><line x1="0" y1="108" x2="240" y2="108" stroke="#1447dc" stroke-width="2"/><circle cx="120" cy="108" r="22" fill="#ffffff"/>`,
+          room: `<rect width="240" height="180" fill="#0e2457"/><rect x="64" y="44" width="112" height="92" rx="10" fill="#1447dc" fill-opacity="0.35" stroke="#b8d1f7" stroke-width="1.5"/>`,
+          bag: `<rect width="240" height="180" fill="#edf4ff"/><rect x="68" y="60" width="104" height="82" rx="12" fill="#141926"/><rect x="80" y="72" width="80" height="58" rx="6" fill="#0e2457"/><path d="M98 60V46C98 40 104 38 120 38C136 38 142 40 142 46V60" stroke="#141926" stroke-width="4.5" fill="none"/>`,
+          goodbye: `<rect width="240" height="180" fill="#0e2457"/><path d="M24 140C84 86 156 86 216 140" stroke="#b8d1f7" stroke-width="2.5" stroke-dasharray="6 6"/>`,
+          twilight: `<defs><linearGradient id="gt" x1="0" y1="0" x2="0" y2="180"><stop offset="0%" stop-color="#0e2457"/><stop offset="100%" stop-color="#b8d1f7"/></linearGradient></defs><rect width="240" height="180" fill="url(#gt)"/>`,
+          takeoff: `<rect width="240" height="180" fill="#0e2457"/><path d="M40 130C88 54 152 46 200 66" stroke="#b8d1f7" stroke-width="2.5" stroke-dasharray="6 6"/><polygon points="146,56 120,48 126,56 120,64" fill="#ffffff"/>`,
+          passport: `<rect width="240" height="180" fill="#edf4ff"/><rect x="78" y="34" width="84" height="112" rx="8" fill="#0e2457"/><circle cx="120" cy="82" r="18" stroke="#b8d1f7" stroke-width="2" fill="none"/><text x="120" y="128" text-anchor="middle" fill="#ffffff" font-family="ui-monospace, monospace" font-size="8">PASSPORT</text>`,
+          japansky: `<rect width="240" height="180" fill="#dce8fb"/><circle cx="120" cy="90" r="34" fill="#ffffff"/><path d="M40 138C86 112 154 112 200 138" fill="#1447dc" fill-opacity="0.25"/>`,
+          mapline: `<rect width="240" height="180" fill="#edf4ff"/><circle cx="62" cy="116" r="7" fill="#1447dc"/><circle cx="178" cy="64" r="7" fill="#0e2457"/><path d="M62 116C98 76 142 66 178 64" stroke="#1447dc" stroke-width="2.5" stroke-dasharray="6 6" fill="none"/><text x="62" y="138" text-anchor="middle" fill="#0e2457" font-family="ui-monospace, monospace" font-size="8" font-weight="700">IDN</text><text x="178" y="50" text-anchor="middle" fill="#0e2457" font-family="ui-monospace, monospace" font-size="8" font-weight="700">JPN</text>`,
+          cake28: `<rect width="240" height="180" fill="#0e2457"/><circle cx="120" cy="90" r="56" fill="#1447dc"/><text x="120" y="104" text-anchor="middle" fill="#ffffff" font-family="system-ui, sans-serif" font-size="48" font-weight="800">28</text>`,
+          bouquet: `<rect width="240" height="180" fill="#edf4ff"/><circle cx="94" cy="72" r="20" fill="#1447dc"/><circle cx="146" cy="72" r="20" fill="#0e2457"/><circle cx="120" cy="62" r="22" fill="#141926"/><path d="M76 96H164L152 154H88L76 96Z" fill="#dce8fb" stroke="#b8d1f7" stroke-width="1.5"/>`,
+          candle: `<rect width="240" height="180" fill="#0e2457"/><rect x="108" y="80" width="24" height="66" rx="4" fill="#ffffff"/><path d="M120 44C128 58 130 70 120 74C110 70 112 58 120 44Z" fill="#fde047"/>`,
+          clock0020: `<rect width="240" height="180" fill="#141926"/><rect x="44" y="42" width="152" height="72" rx="12" fill="#0e2457" stroke="#1447dc" stroke-width="1.5"/><text x="120" y="86" text-anchor="middle" fill="#ffffff" font-family="ui-monospace, monospace" font-size="28" font-weight="700">00.20</text><text x="120" y="138" text-anchor="middle" fill="#b8d1f7" font-family="ui-monospace, monospace" font-size="8.5">SOEKARNO-HATTA · WIB</text>`,
+          runway: `<rect width="240" height="180" fill="#0e2457"/><polygon points="120,40 24,180 216,180" fill="#141926"/><line x1="120" y1="54" x2="120" y2="170" stroke="#edf4ff" stroke-width="2.2" stroke-dasharray="10 10"/>`,
+          reunion: `<rect width="240" height="180" fill="#edf4ff"/><circle cx="102" cy="76" r="14" fill="#0e2457"/><circle cx="138" cy="76" r="14" fill="#1447dc"/><rect x="86" y="94" width="32" height="44" rx="10" fill="#0e2457"/><rect x="122" y="94" width="32" height="44" rx="10" fill="#1447dc"/>`,
+          nightdrive: `<rect width="240" height="180" fill="#141926"/><circle cx="62" cy="112" r="12" fill="#fef08a" fill-opacity="0.7"/><circle cx="178" cy="112" r="12" fill="#b8d1f7" fill-opacity="0.7"/><line x1="0" y1="138" x2="240" y2="138" stroke="#1447dc" stroke-width="2"/>`,
+          boarding: `<rect width="240" height="180" fill="#edf4ff"/><rect x="22" y="30" width="196" height="120" rx="12" fill="#ffffff" stroke="#b8d1f7" stroke-width="1.6"/><rect x="22" y="30" width="196" height="30" rx="12" fill="#0e2457"/><text x="36" y="49" fill="#ffffff" font-family="ui-monospace, monospace" font-size="9.5" font-weight="700">BATIK AIR · ID 6804</text><text x="36" y="92" fill="#141926" font-family="ui-monospace, monospace" font-size="14" font-weight="800">07:00 → 08:35</text><text x="36" y="122" fill="#1447dc" font-family="ui-monospace, monospace" font-size="8.5" font-weight="600">27 NOV 2026 · SAROLANGUN</text>`,
+          gate: `<rect width="240" height="180" fill="#dce8fb"/><rect x="44" y="28" width="152" height="124" rx="10" fill="#edf4ff" stroke="#1447dc" stroke-width="2"/><text x="120" y="94" text-anchor="middle" fill="#0e2457" font-family="ui-monospace, monospace" font-size="20" font-weight="800">08:35</text>`,
+          wing: `<rect width="240" height="180" fill="#dce8fb"/><polygon points="24,116 216,84 188,128 24,126" fill="#ffffff" stroke="#b8d1f7" stroke-width="1.5"/>`,
+          bellagio: `<rect width="240" height="180" fill="#edf4ff"/><rect x="88" y="54" width="64" height="90" rx="10" fill="#0e2457"/><rect x="106" y="32" width="28" height="22" rx="3" fill="#141926"/><rect x="96" y="76" width="48" height="44" rx="4" fill="#ffffff"/><text x="120" y="96" text-anchor="middle" fill="#141926" font-family="system-ui, sans-serif" font-size="7" font-weight="800">BELLAGIO</text><text x="120" y="108" text-anchor="middle" fill="#1447dc" font-family="ui-monospace, monospace" font-size="5" font-weight="700">DARKER BLUE</text>`,
+          qr: `<rect width="240" height="180" fill="#f5f9ff"/><rect x="64" y="34" width="112" height="112" rx="12" fill="#ffffff" stroke="#1447dc" stroke-width="2"/><rect x="80" y="50" width="28" height="28" rx="3" stroke="#141926" stroke-width="4"/><rect x="132" y="50" width="28" height="28" rx="3" stroke="#141926" stroke-width="4"/><rect x="80" y="102" width="28" height="28" rx="3" stroke="#141926" stroke-width="4"/><rect x="132" y="102" width="12" height="12" fill="#1447dc"/>`
+        };
+        return `<svg viewBox="0 0 240 180" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${esc(label)}">${map[key] || map.quote}</svg>`;
+      }
+
+      function renderMedia(photo) {
+        const fallback = svgArt(photo.svgKey, photo.caption);
+        if (photo.src && photo.src.trim() !== '') {
+          return `<img src="${esc(photo.src)}" alt="${esc(photo.caption)}" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='block';" /><div style="display:none;width:100%;height:100%;">${fallback}</div>`;
+        }
+        return fallback;
+      }
+
+      /* TAB 4: ARSIP + FILTER BULAN */
+      const MONTHS = ['Semua', 'April', 'Mei', 'Juli', 'Oktober', 'November', 'Desember'];
+      const archiveFilters = document.getElementById('archiveFilters');
+      const archiveTimeline = document.getElementById('archiveTimeline');
+      const archiveMeta = document.getElementById('archiveMeta');
+      let currentMonth = 'Semua';
+
+      function renderArchive() {
+        archiveFilters.innerHTML = MONTHS.map((m) => `
+          <button type="button" class="filter-btn${currentMonth === m ? ' is-active' : ''}" data-month="${m}">${m}</button>
+        `).join('');
+        archiveFilters.querySelectorAll('.filter-btn').forEach((b) => {
+          b.addEventListener('click', () => {
+            currentMonth = b.getAttribute('data-month');
+            renderArchive();
+          });
+        });
+
+        const list = currentMonth === 'Semua' ? ARCHIVE_DATA : ARCHIVE_DATA.filter((a) => a.month === currentMonth);
+        archiveMeta.textContent = `${list.length} entri`;
+        archiveTimeline.innerHTML = list.map((item) => {
+          const idx = ARCHIVE_DATA.indexOf(item);
+          return `
+            <article class="tl-item">
+              <span class="tl-dot" aria-hidden="true"></span>
+              <div class="tl-card">
+                <div class="tl-top">
+                  <span class="tl-date">${esc(item.date)}</span>
+                  <span class="tl-tag">${esc(item.tag)}</span>
+                </div>
+                <h3 class="tl-title">${esc(item.title)}</h3>
+                <p class="tl-desc">${esc(item.desc)}</p>
+                <div class="tl-foot">
+                  <button type="button" class="btn-collage" data-idx="${idx}">Lihat kolase &rarr;</button>
+                </div>
+              </div>
+            </article>
+          `;
+        }).join('');
+        archiveTimeline.querySelectorAll('.btn-collage').forEach((b) => {
+          b.addEventListener('click', () => openModal(Number(b.getAttribute('data-idx'))));
+        });
+      }
+      renderArchive();
+
+      /* TAB 5: KENANGAN (STACKED POLAROID) */
+      const galleryGrid = document.getElementById('galleryGrid');
+      const galleryMeta = document.getElementById('galleryMeta');
+      galleryMeta.textContent = `${ARCHIVE_DATA.length} kenangan`;
+      galleryGrid.innerHTML = ARCHIVE_DATA.map((item, idx) => `
+        <div class="stacked-wrap">
+          <button type="button" class="polaroid" data-idx="${idx}" aria-label="Buka kolase ${esc(item.title)}">
+            <div class="polaroid-frame">
+              ${renderMedia(item.photos[0])}
+              <span class="photo-badge">${item.photos.length} foto</span>
+            </div>
+            <span class="polaroid-date">${esc(item.date)}</span>
+            <span class="polaroid-title">${esc(item.title)}</span>
+          </button>
+        </div>
+      `).join('');
+      galleryGrid.querySelectorAll('.polaroid').forEach((b) => {
+        b.addEventListener('click', () => openModal(Number(b.getAttribute('data-idx'))));
+      });
+
+      /* MODAL LIGHTBOX (KOLASE & SLIDE) */
+      const modal = document.getElementById('memoryModal');
+      const modalDate = document.getElementById('modalDate');
+      const modalTitle = document.getElementById('modalTitle');
+      const modalDesc = document.getElementById('modalDesc');
+      const modalClose = document.getElementById('modalClose');
+      const btnViewCollage = document.getElementById('btnViewCollage');
+      const btnViewSlide = document.getElementById('btnViewSlide');
+      const collageView = document.getElementById('collageView');
+      const slideView = document.getElementById('slideView');
+      const slideViewport = document.getElementById('slideViewport');
+      const slideMedia = document.getElementById('slideMedia');
+      const slideCaption = document.getElementById('slideCaption');
+      const slideDots = document.getElementById('slideDots');
+      const slidePrev = document.getElementById('slidePrev');
+      const slideNext = document.getElementById('slideNext');
+
+      let mIdx = 0;
+      let pIdx = 0;
+      let viewMode = 'collage';
+
+      function renderSlide() {
+        const photos = ARCHIVE_DATA[mIdx].photos;
+        pIdx = (pIdx + photos.length) % photos.length;
+        slideMedia.innerHTML = renderMedia(photos[pIdx]);
+        slideCaption.textContent = photos[pIdx].caption;
+        slideDots.innerHTML = photos.map((_, i) => `
+          <button type="button" class="dot-btn${i === pIdx ? ' is-active' : ''}" data-dot="${i}" aria-label="Foto ${i + 1}"></button>
+        `).join('');
+        slideDots.querySelectorAll('.dot-btn').forEach((d) => {
+          d.addEventListener('click', () => {
+            pIdx = Number(d.getAttribute('data-dot'));
+            renderSlide();
+          });
+        });
+      }
+
+      function setView(mode) {
+        viewMode = mode;
+        const isCol = mode === 'collage';
+        btnViewCollage.classList.toggle('is-active', isCol);
+        btnViewCollage.setAttribute('aria-selected', String(isCol));
+        btnViewSlide.classList.toggle('is-active', !isCol);
+        btnViewSlide.setAttribute('aria-selected', String(!isCol));
+        collageView.style.display = isCol ? 'grid' : 'none';
+        slideView.style.display = isCol ? 'none' : 'flex';
+        if (!isCol) renderSlide();
+      }
+
+      function openModal(idx) {
+        mIdx = idx;
+        pIdx = 0;
+        const item = ARCHIVE_DATA[mIdx];
+        modalDate.textContent = item.date;
+        modalTitle.textContent = item.title;
+        modalDesc.textContent = item.desc;
+        collageView.innerHTML = item.photos.map((p, i) => `
+          <button type="button" class="collage-tile" data-pi="${i}">
+            <div class="collage-media">${renderMedia(p)}</div>
+            <span class="collage-cap">${esc(p.caption)}</span>
+          </button>
+        `).join('');
+        collageView.querySelectorAll('.collage-tile').forEach((tile) => {
+          tile.addEventListener('click', () => {
+            pIdx = Number(tile.getAttribute('data-pi'));
+            setView('slide');
+          });
+        });
+        setView('collage');
+        modal.classList.add('is-open');
+        document.body.classList.add('modal-open');
+      }
+
+      function closeModal() {
+        modal.classList.remove('is-open');
+        document.body.classList.remove('modal-open');
+      }
+
+      btnViewCollage.addEventListener('click', () => setView('collage'));
+      btnViewSlide.addEventListener('click', () => setView('slide'));
+      modalClose.addEventListener('click', closeModal);
+      modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+      slidePrev.addEventListener('click', () => { pIdx -= 1; renderSlide(); });
+      slideNext.addEventListener('click', () => { pIdx += 1; renderSlide(); });
+
+      let touchX = 0;
+      slideViewport.addEventListener('touchstart', (e) => {
+        if (e.changedTouches && e.changedTouches[0]) touchX = e.changedTouches[0].clientX;
+      }, { passive: true });
+      slideViewport.addEventListener('touchend', (e) => {
+        if (viewMode !== 'slide' || !e.changedTouches || !e.changedTouches[0]) return;
+        const dx = e.changedTouches[0].clientX - touchX;
+        if (Math.abs(dx) > 40) {
+          pIdx += dx < 0 ? 1 : -1;
+          renderSlide();
+        }
+      }, { passive: true });
+
+      document.addEventListener('keydown', (e) => {
+        if (!modal.classList.contains('is-open')) return;
+        if (e.key === 'Escape') closeModal();
+        if (e.key === 'ArrowLeft' && viewMode === 'slide') { pIdx -= 1; renderSlide(); }
+        if (e.key === 'ArrowRight' && viewMode === 'slide') { pIdx += 1; renderSlide(); }
+      });
+
+      /* FOOTER RESET 2-TAP INLINE */
+      const resetBtn = document.getElementById('resetBtn');
+      const resetInline = document.getElementById('resetInline');
+      const resetYes = document.getElementById('resetYes');
+      const resetNo = document.getElementById('resetNo');
+
+      resetBtn.addEventListener('click', () => resetInline.classList.add('is-show'));
+      resetNo.addEventListener('click', () => resetInline.classList.remove('is-show'));
+      resetYes.addEventListener('click', () => {
+        try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+        state = defaultState();
+        openMilestone = null;
+        resetInline.classList.remove('is-show');
+        quoteText.textContent = 'pencet semprot dulu—sesuai kesepakatan, wanginya udah duluan nyampe.';
+        quoteBadge.textContent = '';
+        quoteBox.classList.remove('has-badge');
+        renderSound();
+        renderHero();
+        renderReactions();
+        renderVouchers();
+        showToast('Progres direset.');
+      });
+    })();
+  </script>
+</body>
+</html>
