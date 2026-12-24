@@ -1573,7 +1573,64 @@
       opacity: 1;
       transform: translate(-50%, 0);
     }
+      .slide-viewport img { object-fit: contain; }
+    img[src$="26-apr-1.jpeg"] { object-position: 50% 85%; }
+    img[src$="02-mei-1.jpeg"] { object-position: 50% 68%; }
+    img[src$="02-mei-2.jpeg"] { object-position: 50% 75%; }
+    img[src$="02-mei-3.jpeg"] { object-position: 50% 78%; }
+    img[src$="09-mei-1.jpeg"] { object-position: 50% 40%; }
+      img[src$="11-okt-1.jpeg"] { object-position: 50% 40%; }
+    img[src$="11-okt-2.jpeg"] { object-position: 50% 35%; }
+    img[src$="11-okt-3.jpeg"] { object-position: 50% 65%; }
+      img[src$="25-apr-1.jpeg"] { object-position: 50% 40%; }
+    img[src$="29-apr-1.jpeg"] { object-position: 50% 78%; }
+    img[src$="25-nov-2.jpeg"] { object-position: 50% 45%; }
+    img[src$="25-nov-4.jpeg"] { object-position: 50% 72%; }
+    img[src$="25-nov-5.jpeg"] { object-position: 50% 85%; }
+    img[src$="25-nov-6.jpeg"] { object-position: 50% 60%; }
+    img[src$="13-juli-1.jpeg"] { object-position: 50% 82%; }
+    img[src$="13-juli-3.jpeg"] { object-position: 50% 72%; }
+    img[src$="22-apr-1.jpeg"] { object-position: 50% 60%; }
+  
+    /* ===== GAYA POLAROID + FOTO TIDAK TERLALU ZOOM ===== */
+    .polaroid, .collage-tile {
+      background: #fff;
+      border: 1px solid #e4e7ee;
+      border-radius: 3px;
+      padding: 10px 10px 14px;
+      box-shadow: 0 8px 18px rgba(20, 25, 38, 0.16);
+    }
+    .stacked-wrap::before, .stacked-wrap::after { border-radius: 3px; }
+    .polaroid-frame { aspect-ratio: 3 / 4; border-radius: 1px; }
+    .polaroid-date, .polaroid-title { text-align: center; }
+    .polaroid-title, .collage-cap {
+      font-family: 'Caveat', 'Segoe Print', cursive;
+      font-size: 1.15rem;
+      line-height: 1.15;
+      text-align: center;
+    }
+
+    /* Kolase: foto tampil utuh sesuai rasio aslinya */
+    .collage-grid { gap: 18px 14px; align-items: start; padding: 8px 6px 14px; }
+    .collage-tile { overflow: visible; transform: rotate(-2deg); transition: transform 0.2s ease; }
+    .collage-tile:nth-child(even) { transform: rotate(1.8deg); }
+    .collage-tile:nth-child(3n) { transform: rotate(-0.8deg); }
+    .collage-tile:hover, .collage-tile:focus-visible { transform: rotate(0deg) translateY(-3px); z-index: 2; }
+    .collage-tile:only-child { width: min(100%, 360px); justify-self: center; }
+    .collage-media { aspect-ratio: auto; }
+    .collage-media img { height: auto; max-height: 440px; object-fit: contain; }
+    .collage-media svg { height: auto; aspect-ratio: 4 / 3; }
+    .collage-cap { padding: 10px 2px 0; border-top: 0; }
+
+    /* Mode slide: foto utuh */
+    .slide-viewport { aspect-ratio: 3 / 4; max-height: 62vh; }
+    .slide-viewport img { object-fit: contain; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .collage-tile { transition: none; }
+    }
   </style>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&display=swap" />
 </head>
 <body>
   <div class="container">
@@ -2399,110 +2456,103 @@
           id: 'apr22', date: '22 April 2026', month: 'April', title: 'Terhubung Kembali', tag: 'Awal',
           desc: 'Terhubung lagi lewat Instagram, lalu lanjut telponan di WhatsApp sampai subuh.',
           photos: [
-            { src: '', caption: 'Dari Instagram, lanjut telponan sampai subuh.', svgKey: 'phone' }
+            { src: 'foto/22-apr-1.jpeg', caption: 'Video call: akhirnya ngobrol lagi.', svgKey: 'phone' }
           ]
         },
         {
           id: 'apr25', date: '25 April 2026', month: 'April', title: 'Pertemuan Singkat di KRL', tag: 'Ketemu',
           desc: 'Pertemuan singkat pertama di KRL. Ada cerita lucu teman yang kesenggol ego.',
           photos: [
-            { src: '', caption: 'Pertemuan singkat pertama di KRL.', svgKey: 'train' }
+            { src: 'foto/25-apr-1.jpeg', caption: 'Pantulan samar kita di pintu KRL.', svgKey: 'train' }
           ]
         },
         {
           id: 'apr26', date: '26 April 2026', month: 'April', title: 'Pertemuan Kedua', tag: 'Main Bareng',
           desc: 'Datang cuma sebagai adek online yang lama nggak bertegur sapa, akhirnya bisa main bareng untuk pertama kalinya.',
           photos: [
-            { src: '', caption: 'Duduk ngobrol langsung tanpa kaku.', svgKey: 'coffee' },
-            { src: '', caption: 'Main bareng untuk pertama kalinya.', svgKey: 'walk' },
-            { src: '', caption: 'Obrolan ringan yang bikin nyaman.', svgKey: 'smile' }
+            { src: 'foto/26-apr-1.jpeg', caption: 'Dua gelas O’Crepes, duduk santai berdua di mall.', svgKey: 'coffee' }
           ]
         },
         {
           id: 'apr29', date: '29 April 2026', month: 'April', title: 'Deklarasi Alun-Alun Karawang', tag: 'Kenangan 1',
           desc: 'Kenangan pertama yang jadi titik resmi: deklarasi di Alun-Alun Karawang.',
           photos: [
-            { src: '', caption: 'Deklarasi di Alun-Alun Karawang.', svgKey: 'monument' }
+            { src: 'foto/29-apr-1.jpeg', caption: 'Malam di Alun-Alun Karawang, ditemani menara yang terang.', svgKey: 'monument' }
           ]
         },
         {
           id: 'mei01', date: '01 Mei 2026', month: 'Mei', title: 'Isi Dopamine di Al-Azhar Karawang', tag: 'Sore Hujan',
           desc: 'Sama-sama mengisi dopamine, lari dan jalan sore di Al-Azhar Karawang ditemani hujan.',
           photos: [
-            { src: '', caption: 'Lari dan jalan sore ditemani hujan.', svgKey: 'umbrella' }
+            { src: 'foto/01-mei-1.jpeg', caption: 'Dua salam peace, sepatu berhadapan sore itu.', svgKey: 'umbrella' }
           ]
         },
         {
           id: 'mei02', date: '02 Mei 2026', month: 'Mei', title: 'First Date ke Blok M', tag: 'First Date',
           desc: 'Banyak kegiatan seharian: mewarnai bareng, terjebak hujan, pindah-pindah mall cuma buat sholat, ditutup nonton "Ayah Ini Arahnya Kemana".',
           photos: [
-            { src: '', caption: 'First date ke Blok M.', svgKey: 'walk' },
-            { src: '', caption: 'Sesi mewarnai bareng.', svgKey: 'palette' },
-            { src: '', caption: 'Terjebak hujan di sudut mall.', svgKey: 'rainwin' },
-            { src: '', caption: 'Pindah-pindah mall buat sholat.', svgKey: 'arch' },
-            { src: '', caption: 'Nonton "Ayah Ini Arahnya Kemana".', svgKey: 'cinema' },
-            { src: '', caption: 'Penutup hari yang berkesan.', svgKey: 'stars' }
+            { src: 'foto/02-mei-1.jpeg', caption: 'Selonjoran berdua, sepatu putih dan pink, di lantai yang basah.', svgKey: 'walk' },
+            { src: 'foto/02-mei-2.jpeg', caption: 'Berdua di cermin cembung pinggir jalan.', svgKey: 'palette' },
+            { src: 'foto/02-mei-3.jpeg', caption: 'Habis mewarnai dino, tangan ikut berwarna.', svgKey: 'rainwin' },
+            { src: 'foto/02-mei-4.jpeg', caption: 'Lipat tangan, pose sok serius berdua.', svgKey: 'arch' },
+            { src: 'foto/02-mei-5.jpeg', caption: 'Dua lembar photostrip buat disimpan.', svgKey: 'cinema' },
+            { src: 'foto/02-mei-6.jpeg', caption: 'Difoto dari atas, plus tanda peace di belakang kepala.', svgKey: 'walk' },
+            { src: 'foto/02-mei-7.jpeg', caption: 'Mirror selfie di tempat makan, kompak pose peace.', svgKey: 'smile' },
+            { src: 'foto/02-mei-8.jpeg', caption: 'Rebahan di kursi bioskop, penutup hari yang manis.', svgKey: 'stars' }
           ]
         },
         {
           id: 'mei03', date: '03 Mei 2026', month: 'Mei', title: 'Kalimat Penting dari Okta', tag: 'Catatan',
-          desc: '"lets trying and see.. ternyata untuk jadi seorang perempuan seutuhnya itu cuma butuh laki² yang mau mengerti perempuannya dengan atau tanpa kalimat penjelas."',
+          desc: '"let\'s trying n see.. ternyata untuk menjadi seorang perempuan seutuhnya itu cuma butuh laki² yg mau mengerti perempuannya dengan atau tanpa kalimat penjelas."',
           photos: [
-            { src: '', caption: 'Kalimat yang selalu diingat.', svgKey: 'quote' },
-            { src: '', caption: 'Catatan biru sederhana.', svgKey: 'flower' },
-            { src: '', caption: 'Arah yang tenang.', svgKey: 'horizon' }
+            { src: 'foto/03-mei-1.jpeg', caption: 'Matcha, kopi susu, dan piring yang hampir habis.', svgKey: 'quote' },
+            { src: 'foto/03-mei-2.jpeg', caption: 'Story Okta: genggaman tangan dan kalimat yang diingat.', svgKey: 'horizon' }
           ]
         },
         {
           id: 'mei09', date: '09–10 Mei 2026', month: 'Mei', title: 'Pertemuan Terakhir Sebelum Pulang', tag: 'LDR Dimulai',
           desc: 'Pertemuan terakhir sebelum Okta pulang ke Sarolangun sembari menunggu CoE turun.',
           photos: [
-            { src: '', caption: 'Suasana hangat sebelum berjarak.', svgKey: 'room' },
-            { src: '', caption: 'Koper siap pulang ke Sarolangun.', svgKey: 'bag' },
-            { src: '', caption: 'Jalan pulang sembari tunggu CoE.', svgKey: 'goodbye' },
-            { src: '', caption: 'Langit senja di akhir pertemuan.', svgKey: 'twilight' }
+            { src: 'foto/09-mei-1.jpeg', caption: 'Pantulan samar kita berdua di pintu KRL.', svgKey: 'room' },
+            { src: 'foto/10-mei-1.jpeg', caption: 'Lorong putih panjang sebelum berjarak.', svgKey: 'bag' }
           ]
         },
         {
-          id: 'jul13', date: '13 Juli 2026', month: 'Juli', title: 'Keberangkatan ke Jepang', tag: 'Beda Negara',
-          desc: 'Keberangkatan Okta ke Jepang. Di saat koneksi makin terhubung, ada rasa sedih karena harus dipisahkan jarak dan negara.',
+          id: 'jul13', date: '12–13 Juli 2026', month: 'Juli', title: 'Keberangkatan ke Jepang', tag: 'Beda Negara',
+          desc: 'Belanja bareng tanggal 12, lalu tanggal 13 Okta berangkat ke Jepang. Di saat koneksi makin terhubung, ada rasa sedih karena harus dipisahkan jarak dan negara.',
           photos: [
-            { src: '', caption: 'Hari keberangkatan ke Jepang.', svgKey: 'bag' },
-            { src: '', caption: 'Paspor & boarding pass.', svgKey: 'passport' },
-            { src: '', caption: 'Take off menuju Jepang.', svgKey: 'takeoff' },
-            { src: '', caption: 'Langit biru Jepang.', svgKey: 'japansky' },
-            { src: '', caption: 'Garis jarak dua negara.', svgKey: 'mapline' },
-            { src: '', caption: 'Jauh di jarak, tetap terhubung.', svgKey: 'stars' }
+            { src: 'foto/13-juli-1.jpeg', caption: '12 Juli, 11.45: tetap gandengan di lorong kopi.', svgKey: 'bag' },
+            { src: 'foto/13-juli-2.jpeg', caption: '12 Juli, 11.47: pilih-pilih permen.', svgKey: 'passport' },
+            { src: 'foto/13-juli-4.jpeg', caption: '13 Juli, 06.35: ransel sudah siap, bantal leher ikut.', svgKey: 'takeoff' },
+            { src: 'foto/13-juli-3.jpeg', caption: '13 Juli, 09.38: selfie di bandara sebelum berpisah.', svgKey: 'stars' }
           ]
         },
         {
           id: 'okt11', date: '11 Oktober 2026', month: 'Oktober', title: 'Ulang Tahun ke-28 Okta Ressni', tag: 'Arsip',
           desc: 'Arsip catatan ulang tahun: teruslah melangkah sebagai perempuan tangguh, namun ketahuilah mandiri bukan berarti harus menanggung segalanya sendirian. Aku selalu siap mendukung dan menjagamu dari dekat.',
           photos: [
-            { src: '', caption: '28 tahun Okta Ressni.', svgKey: 'cake28' },
-            { src: '', caption: 'Buket biru minimalis.', svgKey: 'bouquet' },
-            { src: '', caption: 'Lilin kecil dan doa baik.', svgKey: 'candle' },
-            { src: '', caption: 'Teruslah melangkah, perempuan tangguh.', svgKey: 'horizon' },
-            { src: '', caption: 'Selalu siap mendukung dan menjagamu.', svgKey: 'flower' }
+            { src: 'foto/11-okt-1.jpeg', caption: 'Kue cokelat datang dengan pesan: “Malam nanti kita rayain bareng.”', svgKey: 'cake28' },
+            { src: 'foto/11-okt-2.jpeg', caption: 'Selfie Okta bersama buket biru dan kue ulang tahun.', svgKey: 'bouquet' },
+            { src: 'foto/11-okt-3.jpeg', caption: 'Satu lilin menyala, satu doa baik.', svgKey: 'candle' }
           ]
         },
         {
           id: 'nov25', date: '25 November 2026', month: 'November', title: 'Touchdown Soekarno-Hatta 00.20', tag: 'Reuni',
           desc: 'Touchdown pesawat jam 00.20 di Bandara Internasional Soekarno-Hatta. Setelah LDR sekitar 4 bulan, akhirnya bertemu lagi dan menghabiskan waktu bersama.',
           photos: [
-            { src: '', caption: 'Menuju Bandara Soekarno-Hatta.', svgKey: 'nightdrive' },
-            { src: '', caption: 'Lampu landasan malam.', svgKey: 'runway' },
-            { src: '', caption: 'Touchdown jam 00.20 WIB.', svgKey: 'clock0020' },
-            { src: '', caption: 'Reuni setelah ±4 bulan LDR.', svgKey: 'reunion' },
-            { src: '', caption: 'Perjalanan malam kota.', svgKey: 'nightdrive' },
-            { src: '', caption: 'Menghabiskan waktu bersama lagi.', svgKey: 'smile' }
+            { src: 'foto/25-nov-1.jpeg', caption: 'Hadiah serba Stitch biru, lengkap dengan tumbler bernama Okta.', svgKey: 'nightdrive' },
+            { src: 'foto/25-nov-2.jpeg', caption: 'Okaeri, Okta: sajian bentuk hati buat menyambut pulang.', svgKey: 'runway' },
+            { src: 'foto/25-nov-3.jpeg', caption: 'Buket putih-ungu, ada Okta di pantulan cermin.', svgKey: 'clock0020' },
+            { src: 'foto/25-nov-4.jpeg', caption: 'Antre berdua, sepatu tetap kompak.', svgKey: 'runway' },
+            { src: 'foto/25-nov-5.jpeg', caption: 'Kota yang hangat dari balik jendela.', svgKey: 'reunion' },
+            { src: 'foto/25-nov-6.jpeg', caption: 'Jajan malam di pinggir jalan.', svgKey: 'smile' }
           ]
         },
         {
           id: 'nov27', date: '27 November 2026', month: 'November', title: 'Kembali ke Sarolangun · ID 6804', tag: 'Berpisah',
           desc: 'Kebersamaan singkat kembali dipisahkan karena Okta pulang ke Sarolangun. Check-in bagasi jam 07.00, boarding 08.35, pesawat Batik Air ID 6804 take off.',
           photos: [
-            { src: '', caption: 'Check-in bagasi 07.00 sebelum pulang.', svgKey: 'bag' },
+            { src: 'foto/27-nov-1.jpeg', caption: 'Pose dari balik kawat, boneka Stitch ikut nimbrung.', svgKey: 'bag' },
             { src: '', caption: 'Batik Air ID 6804 menuju Sarolangun.', svgKey: 'boarding' }
           ]
         },
@@ -2511,9 +2561,7 @@
           desc: 'Bellagio Homme Darker Blue 50ml di tengah buket biru dikirim ke Sarolangun. Mulai melangkah lagi dengan lebih tenang, konsisten, dan tetap membersamai.',
           photos: [
             { src: '', caption: 'Bellagio Homme Darker Blue 50ml.', svgKey: 'bellagio' },
-            { src: '', caption: 'Rangkaian buket biru.', svgKey: 'bouquet' },
-            { src: '', caption: 'Kartu QR menuju halaman ini.', svgKey: 'qr' },
-            { src: '', caption: 'Bab baru yang lebih tenang.', svgKey: 'dawn' }
+            { src: '', caption: 'Rangkaian buket biru.', svgKey: 'bouquet' }
           ]
         }
       ];
