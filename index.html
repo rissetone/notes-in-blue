@@ -1382,6 +1382,7 @@
       flex-direction: column;
     }
 
+    .collage-tile:only-child { grid-column: 1 / -1; }
     .collage-tile:hover {
       border-color: var(--royal);
     }
@@ -2398,18 +2399,14 @@
           id: 'apr22', date: '22 April 2026', month: 'April', title: 'Terhubung Kembali', tag: 'Awal',
           desc: 'Terhubung lagi lewat Instagram, lalu lanjut telponan di WhatsApp sampai subuh.',
           photos: [
-            { src: '', caption: 'Terhubung kembali lewat Instagram.', svgKey: 'phone' },
-            { src: '', caption: 'Telponan di WhatsApp sampai subuh.', svgKey: 'clock' },
-            { src: '', caption: 'Obrolan santai sampai langit terang.', svgKey: 'dawn' }
+            { src: '', caption: 'Dari Instagram, lanjut telponan sampai subuh.', svgKey: 'phone' }
           ]
         },
         {
           id: 'apr25', date: '25 April 2026', month: 'April', title: 'Pertemuan Singkat di KRL', tag: 'Ketemu',
           desc: 'Pertemuan singkat pertama di KRL. Ada cerita lucu teman yang kesenggol ego.',
           photos: [
-            { src: '', caption: 'Pertemuan singkat di KRL.', svgKey: 'train' },
-            { src: '', caption: 'Rute singkat yang berkesan.', svgKey: 'ticket' },
-            { src: '', caption: 'Cerita lucu teman yang kesenggol ego.', svgKey: 'laugh' }
+            { src: '', caption: 'Pertemuan singkat pertama di KRL.', svgKey: 'train' }
           ]
         },
         {
@@ -2417,7 +2414,7 @@
           desc: 'Datang cuma sebagai adek online yang lama nggak bertegur sapa, akhirnya bisa main bareng untuk pertama kalinya.',
           photos: [
             { src: '', caption: 'Duduk ngobrol langsung tanpa kaku.', svgKey: 'coffee' },
-            { src: '', caption: 'Jalan bareng pertama kalinya.', svgKey: 'walk' },
+            { src: '', caption: 'Main bareng untuk pertama kalinya.', svgKey: 'walk' },
             { src: '', caption: 'Obrolan ringan yang bikin nyaman.', svgKey: 'smile' }
           ]
         },
@@ -2425,30 +2422,26 @@
           id: 'apr29', date: '29 April 2026', month: 'April', title: 'Deklarasi Alun-Alun Karawang', tag: 'Kenangan 1',
           desc: 'Kenangan pertama yang jadi titik resmi: deklarasi di Alun-Alun Karawang.',
           photos: [
-            { src: '', caption: 'Lampu taman sore ke malam.', svgKey: 'lamp' },
-            { src: '', caption: 'Duduk santai di alun-alun.', svgKey: 'bench' },
-            { src: '', caption: 'Sudut Alun-Alun Karawang.', svgKey: 'monument' },
-            { src: '', caption: 'Dua bintang yang searah.', svgKey: 'stars' }
+            { src: '', caption: 'Deklarasi di Alun-Alun Karawang.', svgKey: 'monument' }
           ]
         },
         {
           id: 'mei01', date: '01 Mei 2026', month: 'Mei', title: 'Isi Dopamine di Al-Azhar Karawang', tag: 'Sore Hujan',
           desc: 'Sama-sama mengisi dopamine, lari dan jalan sore di Al-Azhar Karawang ditemani hujan.',
           photos: [
-            { src: '', caption: 'Lari dan jalan sore.', svgKey: 'track' },
-            { src: '', caption: 'Ditemani hujan sore.', svgKey: 'umbrella' },
-            { src: '', caption: 'Pantulan jalan basah.', svgKey: 'road' },
-            { src: '', caption: 'Isi dopamine bareng.', svgKey: 'bottle' }
+            { src: '', caption: 'Lari dan jalan sore ditemani hujan.', svgKey: 'umbrella' }
           ]
         },
         {
           id: 'mei02', date: '02 Mei 2026', month: 'Mei', title: 'First Date ke Blok M', tag: 'First Date',
           desc: 'Banyak kegiatan seharian: mewarnai bareng, terjebak hujan, pindah-pindah mall cuma buat sholat, ditutup nonton "Ayah Ini Arahnya Kemana".',
           photos: [
+            { src: '', caption: 'First date ke Blok M.', svgKey: 'walk' },
             { src: '', caption: 'Sesi mewarnai bareng.', svgKey: 'palette' },
             { src: '', caption: 'Terjebak hujan di sudut mall.', svgKey: 'rainwin' },
             { src: '', caption: 'Pindah-pindah mall buat sholat.', svgKey: 'arch' },
-            { src: '', caption: 'Nonton "Ayah Ini Arahnya Kemana".', svgKey: 'cinema' }
+            { src: '', caption: 'Nonton "Ayah Ini Arahnya Kemana".', svgKey: 'cinema' },
+            { src: '', caption: 'Penutup hari yang berkesan.', svgKey: 'stars' }
           ]
         },
         {
@@ -2474,10 +2467,12 @@
           id: 'jul13', date: '13 Juli 2026', month: 'Juli', title: 'Keberangkatan ke Jepang', tag: 'Beda Negara',
           desc: 'Keberangkatan Okta ke Jepang. Di saat koneksi makin terhubung, ada rasa sedih karena harus dipisahkan jarak dan negara.',
           photos: [
-            { src: '', caption: 'Take off menuju Jepang.', svgKey: 'takeoff' },
+            { src: '', caption: 'Hari keberangkatan ke Jepang.', svgKey: 'bag' },
             { src: '', caption: 'Paspor & boarding pass.', svgKey: 'passport' },
+            { src: '', caption: 'Take off menuju Jepang.', svgKey: 'takeoff' },
             { src: '', caption: 'Langit biru Jepang.', svgKey: 'japansky' },
-            { src: '', caption: 'Garis jarak dua negara.', svgKey: 'mapline' }
+            { src: '', caption: 'Garis jarak dua negara.', svgKey: 'mapline' },
+            { src: '', caption: 'Jauh di jarak, tetap terhubung.', svgKey: 'stars' }
           ]
         },
         {
@@ -2486,27 +2481,29 @@
           photos: [
             { src: '', caption: '28 tahun Okta Ressni.', svgKey: 'cake28' },
             { src: '', caption: 'Buket biru minimalis.', svgKey: 'bouquet' },
-            { src: '', caption: 'Lilin kecil dan doa baik.', svgKey: 'candle' }
+            { src: '', caption: 'Lilin kecil dan doa baik.', svgKey: 'candle' },
+            { src: '', caption: 'Teruslah melangkah, perempuan tangguh.', svgKey: 'horizon' },
+            { src: '', caption: 'Selalu siap mendukung dan menjagamu.', svgKey: 'flower' }
           ]
         },
         {
           id: 'nov25', date: '25 November 2026', month: 'November', title: 'Touchdown Soekarno-Hatta 00.20', tag: 'Reuni',
           desc: 'Touchdown pesawat jam 00.20 di Bandara Internasional Soekarno-Hatta. Setelah LDR sekitar 4 bulan, akhirnya bertemu lagi dan menghabiskan waktu bersama.',
           photos: [
-            { src: '', caption: 'Jam 00.20 WIB di Soetta.', svgKey: 'clock0020' },
+            { src: '', caption: 'Menuju Bandara Soekarno-Hatta.', svgKey: 'nightdrive' },
             { src: '', caption: 'Lampu landasan malam.', svgKey: 'runway' },
+            { src: '', caption: 'Touchdown jam 00.20 WIB.', svgKey: 'clock0020' },
             { src: '', caption: 'Reuni setelah ±4 bulan LDR.', svgKey: 'reunion' },
-            { src: '', caption: 'Perjalanan malam kota.', svgKey: 'nightdrive' }
+            { src: '', caption: 'Perjalanan malam kota.', svgKey: 'nightdrive' },
+            { src: '', caption: 'Menghabiskan waktu bersama lagi.', svgKey: 'smile' }
           ]
         },
         {
           id: 'nov27', date: '27 November 2026', month: 'November', title: 'Kembali ke Sarolangun · ID 6804', tag: 'Berpisah',
           desc: 'Kebersamaan singkat kembali dipisahkan karena Okta pulang ke Sarolangun. Check-in bagasi jam 07.00, boarding 08.35, pesawat Batik Air ID 6804 take off.',
           photos: [
-            { src: '', caption: 'Batik Air ID 6804.', svgKey: 'boarding' },
-            { src: '', caption: 'Check-in bagasi 07.00.', svgKey: 'bag' },
-            { src: '', caption: 'Gate window 08.35.', svgKey: 'gate' },
-            { src: '', caption: 'Sayap pesawat di atas awan.', svgKey: 'wing' }
+            { src: '', caption: 'Check-in bagasi 07.00 sebelum pulang.', svgKey: 'bag' },
+            { src: '', caption: 'Batik Air ID 6804 menuju Sarolangun.', svgKey: 'boarding' }
           ]
         },
         {
