@@ -1632,6 +1632,17 @@
   
     .polaroid-frame img[src$="22-apr-1.jpeg"] { object-position: 50% 30%; }
     .polaroid-frame img[src$="27-nov-1.jpeg"] { object-fit: contain; background: #fff; }
+  
+    /* Tombol musik latar */
+    .music-btn {
+      position: fixed; right: 14px; z-index: 70;
+      bottom: calc(68px + env(safe-area-inset-bottom, 0px));
+      min-height: 44px; padding: 0 16px; border-radius: 999px;
+      border: 1px solid var(--royal); background: #fff; color: var(--royal);
+      font-size: 0.82rem; font-weight: 700; cursor: pointer;
+      box-shadow: var(--shadow-btn);
+    }
+    .music-btn[aria-pressed="true"] { background: var(--royal); color: #fff; }
   </style>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&display=swap" />
 </head>
@@ -1925,6 +1936,10 @@
       </div>
     </div>
   </div>
+
+  <!-- MUSIK LATAR: taruh file lagu di musik/1000x.mp3 -->
+  <audio id="bgMusic" src="musik/1000x.mp3" loop preload="none"></audio>
+  <button type="button" id="musicBtn" class="music-btn" aria-pressed="false">♪ Putar lagu</button>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
@@ -2802,6 +2817,24 @@
         if (e.key === 'ArrowLeft' && viewMode === 'slide') { pIdx -= 1; renderSlide(); }
         if (e.key === 'ArrowRight' && viewMode === 'slide') { pIdx += 1; renderSlide(); }
       });
+
+      /* MUSIK LATAR */
+      const bgMusic = document.getElementById('bgMusic');
+      const musicBtn = document.getElementById('musicBtn');
+      bgMusic.volume = 0.5;
+
+      function renderMusic() {
+        const playing = !bgMusic.paused;
+        musicBtn.setAttribute('aria-pressed', String(playing));
+        musicBtn.textContent = playing ? '❚❚ Matikan lagu' : '♪ Putar lagu';
+      }
+      musicBtn.addEventListener('click', () => {
+        if (!bgMusic.paused) { bgMusic.pause(); return; }
+        if (bgMusic.error) bgMusic.load();
+        bgMusic.play().catch(() => showToast('Lagu belum bisa diputar.'));
+      });
+      bgMusic.addEventListener('play', renderMusic);
+      bgMusic.addEventListener('pause', renderMusic);
 
       /* FOOTER RESET 2-TAP INLINE */
       const resetBtn = document.getElementById('resetBtn');
